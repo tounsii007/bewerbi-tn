@@ -1,0 +1,6 @@
+#!/usr/bin/env sh
+
+# Pre-commit hook — runs lint-staged so only changed files are linted/
+# formatted. Faster than a full project lint and keeps the commit clean.
+
+npx lint-staged
