@@ -1,0 +1,15 @@
+node_modules
+.expo
+.expo-shared
+android/app/build
+ios/Pods
+ios/build
+dist
+build
+coverage
+*.min.js
+*.min.css
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+ios/Podfile.lock

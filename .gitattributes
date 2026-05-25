@@ -1,0 +1,40 @@
+* text=auto eol=lf
+
+*.ts          text eol=lf
+*.tsx         text eol=lf
+*.js          text eol=lf
+*.jsx         text eol=lf
+*.json        text eol=lf
+*.md          text eol=lf
+*.yml         text eol=lf
+*.yaml        text eol=lf
+*.css         text eol=lf
+
+# Native build files
+*.gradle      text eol=lf
+*.kts         text eol=lf
+gradlew       text eol=lf
+gradlew.bat   text eol=crlf
+*.sh          text eol=lf
+*.podspec     text eol=lf
+Podfile       text eol=lf
+Podfile.lock  text eol=lf
+
+# Binary
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.webp  binary
+*.ico   binary
+*.svg   text eol=lf
+*.ttf   binary
+*.otf   binary
+*.woff  binary
+*.woff2 binary
+*.mp3   binary
+*.mp4   binary
+*.zip   binary
+*.jar   binary
+*.lottie binary
+*.json   text eol=lf
