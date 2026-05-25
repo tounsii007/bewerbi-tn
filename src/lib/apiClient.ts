@@ -6,7 +6,7 @@
  *  - Automatic Authorization-Bearer injection
  *  - Accept-Language header propagation from the i18n runtime
  *  - On 401: transparently refreshes the access token and retries once
- *  - Proactive background refresh 60 s before the token expires
+ *  - Proactive background refresh REFRESH_LEAD_MS before the token expires
  */
 import type {
   JobCategory,
@@ -16,10 +16,23 @@ import type {
 } from "../types";
 import i18n from "../i18n";
 
-const BASE =
-  process.env.EXPO_PUBLIC_API_BASE ?? "";
+const BASE = process.env.EXPO_PUBLIC_API_BASE ?? "";
 
 export const IS_API_MODE = BASE.length > 0;
+
+const UNAUTHORIZED = 401;
+const NO_CONTENT = 204;
+
+/** Fire the proactive refresh this many ms before access-token expiry. */
+const REFRESH_LEAD_MS = 60_000;
+/** Never schedule a refresh sooner than this — guards against expired-on-arrival tokens. */
+const REFRESH_MIN_DELAY_MS = 5_000;
+
+const HEADER_AUTH = "Authorization";
+const HEADER_CONTENT_TYPE = "Content-Type";
+const HEADER_ACCEPT_LANGUAGE = "Accept-Language";
+const CONTENT_TYPE_JSON = "application/json";
+const DEFAULT_LOCALE = "de";
 
 export type ApiError = {
   status: number;
@@ -29,13 +42,21 @@ export type ApiError = {
   violations?: { field: string; message: string; messageKey?: string }[];
 };
 
+const unauthorizedError = (message: string): ApiError => ({
+  status: UNAUTHORIZED,
+  code: "UNAUTHORIZED",
+  message,
+});
+
 // ----- Auth state wiring -------------------------------------------------
 
 interface AuthState {
   accessToken: string | null;
   refreshToken: string | null;
-  expiresAtMs: number; // epoch ms
+  /** Access-token expiry as epoch milliseconds. */
+  expiresAtMs: number;
 }
+
 let state: AuthState = { accessToken: null, refreshToken: null, expiresAtMs: 0 };
 let onUnauthorized: () => void = () => {};
 let onTokensRefreshed: (resp: AuthResponse) => void = () => {};
@@ -60,19 +81,19 @@ export function setTokens(resp: AuthResponse | null): void {
     state = { accessToken: null, refreshToken: null, expiresAtMs: 0 };
     return;
   }
-  const expiresAtMs = new Date(resp.accessTokenExpiresAt).getTime();
   state = {
     accessToken: resp.accessToken,
     refreshToken: resp.refreshToken,
-    expiresAtMs,
+    expiresAtMs: new Date(resp.accessTokenExpiresAt).getTime(),
   };
   scheduleProactiveRefresh();
 }
 
 function scheduleProactiveRefresh() {
-  // Fire 60 s before expiry, but at least 5 s from now.
-  const lead = 60_000;
-  const delay = Math.max(5_000, state.expiresAtMs - Date.now() - lead);
+  const delay = Math.max(
+    REFRESH_MIN_DELAY_MS,
+    state.expiresAtMs - Date.now() - REFRESH_LEAD_MS,
+  );
   scheduledRefreshHandle = setTimeout(() => {
     refreshAccessToken().catch(() => onUnauthorized());
   }, delay);
@@ -80,7 +101,7 @@ function scheduleProactiveRefresh() {
 
 async function refreshAccessToken(): Promise<AuthResponse> {
   if (ongoingRefresh) return ongoingRefresh;
-  if (!state.refreshToken) throw { status: 401, code: "UNAUTHORIZED", message: "no refresh token" } satisfies ApiError;
+  if (!state.refreshToken) throw unauthorizedError("no refresh token");
 
   ongoingRefresh = (async () => {
     const resp = await rawRequest<AuthResponse>("/api/v1/auth/refresh", {
@@ -100,14 +121,21 @@ async function refreshAccessToken(): Promise<AuthResponse> {
 
 // ----- Low-level request wrappers ---------------------------------------
 
-async function rawRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
+/** Apply our default headers to an init's Headers, unless caller set them explicitly. */
+function withDefaultHeaders(init: RequestInit): Headers {
   const headers = new Headers(init.headers);
-  if (!headers.has("Content-Type") && init.body && !(init.body instanceof FormData)) {
-    headers.set("Content-Type", "application/json");
+  const hasJsonBody = init.body && !(init.body instanceof FormData);
+  if (hasJsonBody && !headers.has(HEADER_CONTENT_TYPE)) {
+    headers.set(HEADER_CONTENT_TYPE, CONTENT_TYPE_JSON);
   }
-  if (!headers.has("Accept-Language")) {
-    headers.set("Accept-Language", i18n.language || "de");
+  if (!headers.has(HEADER_ACCEPT_LANGUAGE)) {
+    headers.set(HEADER_ACCEPT_LANGUAGE, i18n.language || DEFAULT_LOCALE);
   }
+  return headers;
+}
+
+async function rawRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const headers = withDefaultHeaders(init);
   const res = await fetch(`${BASE}${path}`, { ...init, headers });
   if (!res.ok) {
     const err: ApiError = await res.json().catch(() => ({
@@ -117,31 +145,34 @@ async function rawRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
     }));
     throw err;
   }
-  if (res.status === 204) return undefined as T;
+  if (res.status === NO_CONTENT) return undefined as T;
   return (await res.json()) as T;
 }
 
-async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+function withAuthHeader(init: RequestInit): Headers {
   const headers = new Headers(init.headers);
-  if (state.accessToken) headers.set("Authorization", `Bearer ${state.accessToken}`);
+  if (state.accessToken) headers.set(HEADER_AUTH, `Bearer ${state.accessToken}`);
+  return headers;
+}
+
+async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   try {
-    return await rawRequest<T>(path, { ...init, headers });
+    return await rawRequest<T>(path, { ...init, headers: withAuthHeader(init) });
   } catch (e) {
     const apiErr = e as ApiError;
-    if (apiErr.status !== 401 || !state.refreshToken) {
-      if (apiErr.status === 401) onUnauthorized();
+    if (apiErr.status !== UNAUTHORIZED || !state.refreshToken) {
+      if (apiErr.status === UNAUTHORIZED) onUnauthorized();
       throw apiErr;
     }
-    // 401 → try once to refresh and retry
+    // 401 → refresh once, then retry once. Multiple in-flight requests share
+    // the same refresh promise via the `ongoingRefresh` guard.
     try {
       await refreshAccessToken();
     } catch {
       onUnauthorized();
       throw apiErr;
     }
-    const retryHeaders = new Headers(init.headers);
-    if (state.accessToken) retryHeaders.set("Authorization", `Bearer ${state.accessToken}`);
-    return rawRequest<T>(path, { ...init, headers: retryHeaders });
+    return rawRequest<T>(path, { ...init, headers: withAuthHeader(init) });
   }
 }
 
