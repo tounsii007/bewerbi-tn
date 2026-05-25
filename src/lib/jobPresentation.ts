@@ -16,16 +16,45 @@ export const jobTypeAccentClass: Record<JobType, string> = {
   sprachkurs: "bg-gray-400",
 };
 
+const MS_PER_SECOND = 1000;
+const SECONDS_PER_MINUTE = 60;
+const MINUTES_PER_HOUR = 60;
+const HOURS_PER_DAY = 24;
+const MS_PER_DAY = MS_PER_SECOND * SECONDS_PER_MINUTE * MINUTES_PER_HOUR * HOURS_PER_DAY;
+
+/** Approximate month length for "vor N Monaten" output — accuracy is not the point here. */
+const DAYS_PER_MONTH = 30;
+const DAYS_PER_YEAR = 365;
+
+const pluralizeDe = (n: number, one: string, many: string): string => (n === 1 ? one : many);
+
+/**
+ * German "X ago" formatter for job posting timestamps.
+ *
+ * Resolution:
+ *   - same day        → "Heute"
+ *   - one day ago     → "Gestern"
+ *   - 2 to 29 days    → "vor N Tagen"
+ *   - 30 to 364 days  → "vor N Monaten" (with month/Monat singular variant)
+ *   - 365+ days       → "vor N Jahren" (with Jahr/Jahre singular variant)
+ *
+ * Months/years are approximate (30 d / 365 d) — that's fine for "posted N
+ * ago" UX. If sub-day precision becomes needed, switch to
+ * Intl.RelativeTimeFormat with numeric: 'auto'.
+ */
 export function timeAgoDe(date: string): string {
   const diffMs = Date.now() - new Date(date).getTime();
-  const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+  const days = Math.floor(diffMs / MS_PER_DAY);
+
   if (days <= 0) return "Heute";
   if (days === 1) return "Gestern";
-  if (days < 30) return `vor ${days} Tagen`;
-  if (days < 365) {
-    const months = Math.floor(days / 30);
-    return `vor ${months} ${months === 1 ? "Monat" : "Monaten"}`;
+  if (days < DAYS_PER_MONTH) return `vor ${days} Tagen`;
+
+  if (days < DAYS_PER_YEAR) {
+    const months = Math.floor(days / DAYS_PER_MONTH);
+    return `vor ${months} ${pluralizeDe(months, "Monat", "Monaten")}`;
   }
-  const years = Math.floor(days / 365);
-  return `vor ${years} ${years === 1 ? "Jahr" : "Jahren"}`;
+
+  const years = Math.floor(days / DAYS_PER_YEAR);
+  return `vor ${years} ${pluralizeDe(years, "Jahr", "Jahren")}`;
 }
