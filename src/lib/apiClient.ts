@@ -8,15 +8,10 @@
  *  - On 401: transparently refreshes the access token and retries once
  *  - Proactive background refresh REFRESH_LEAD_MS before the token expires
  */
-import type {
-  JobCategory,
-  JobType,
-  LanguageLevel,
-  Profile,
-} from "../types";
-import i18n from "../i18n";
+import type { JobCategory, JobType, LanguageLevel, Profile } from '../types';
+import i18n from '../i18n';
 
-const BASE = process.env.EXPO_PUBLIC_API_BASE ?? "";
+const BASE = process.env.EXPO_PUBLIC_API_BASE ?? '';
 
 export const IS_API_MODE = BASE.length > 0;
 
@@ -28,11 +23,11 @@ const REFRESH_LEAD_MS = 60_000;
 /** Never schedule a refresh sooner than this — guards against expired-on-arrival tokens. */
 const REFRESH_MIN_DELAY_MS = 5_000;
 
-const HEADER_AUTH = "Authorization";
-const HEADER_CONTENT_TYPE = "Content-Type";
-const HEADER_ACCEPT_LANGUAGE = "Accept-Language";
-const CONTENT_TYPE_JSON = "application/json";
-const DEFAULT_LOCALE = "de";
+const HEADER_AUTH = 'Authorization';
+const HEADER_CONTENT_TYPE = 'Content-Type';
+const HEADER_ACCEPT_LANGUAGE = 'Accept-Language';
+const CONTENT_TYPE_JSON = 'application/json';
+const DEFAULT_LOCALE = 'de';
 
 export type ApiError = {
   status: number;
@@ -44,7 +39,7 @@ export type ApiError = {
 
 const unauthorizedError = (message: string): ApiError => ({
   status: UNAUTHORIZED,
-  code: "UNAUTHORIZED",
+  code: 'UNAUTHORIZED',
   message,
 });
 
@@ -90,10 +85,7 @@ export function setTokens(resp: AuthResponse | null): void {
 }
 
 function scheduleProactiveRefresh() {
-  const delay = Math.max(
-    REFRESH_MIN_DELAY_MS,
-    state.expiresAtMs - Date.now() - REFRESH_LEAD_MS,
-  );
+  const delay = Math.max(REFRESH_MIN_DELAY_MS, state.expiresAtMs - Date.now() - REFRESH_LEAD_MS);
   scheduledRefreshHandle = setTimeout(() => {
     refreshAccessToken().catch(() => onUnauthorized());
   }, delay);
@@ -101,11 +93,11 @@ function scheduleProactiveRefresh() {
 
 async function refreshAccessToken(): Promise<AuthResponse> {
   if (ongoingRefresh) return ongoingRefresh;
-  if (!state.refreshToken) throw unauthorizedError("no refresh token");
+  if (!state.refreshToken) throw unauthorizedError('no refresh token');
 
   ongoingRefresh = (async () => {
-    const resp = await rawRequest<AuthResponse>("/api/v1/auth/refresh", {
-      method: "POST",
+    const resp = await rawRequest<AuthResponse>('/api/v1/auth/refresh', {
+      method: 'POST',
       body: JSON.stringify({ refreshToken: state.refreshToken }),
     });
     setTokens(resp);
@@ -140,7 +132,7 @@ async function rawRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
   if (!res.ok) {
     const err: ApiError = await res.json().catch(() => ({
       status: res.status,
-      code: "UNKNOWN",
+      code: 'UNKNOWN',
       message: res.statusText,
     }));
     throw err;
@@ -184,7 +176,13 @@ export interface AuthResponse {
   accessTokenExpiresIn: number;
   refreshToken: string;
   refreshTokenExpiresAt: string;
-  user: { id: string; email: string; role: string; emailVerified: boolean; preferredLocale?: string };
+  user: {
+    id: string;
+    email: string;
+    role: string;
+    emailVerified: boolean;
+    preferredLocale?: string;
+  };
 }
 
 export const authApi = {
@@ -193,21 +191,25 @@ export const authApi = {
     password: string;
     firstName: string;
     lastName: string;
-    role: "APPLICANT" | "EMPLOYER";
-  }) => rawRequest<AuthResponse>("/api/v1/auth/register", { method: "POST", body: JSON.stringify(body) }),
+    role: 'APPLICANT' | 'EMPLOYER';
+  }) =>
+    rawRequest<AuthResponse>('/api/v1/auth/register', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
   login: (body: { email: string; password: string }) =>
-    rawRequest<AuthResponse>("/api/v1/auth/login", { method: "POST", body: JSON.stringify(body) }),
+    rawRequest<AuthResponse>('/api/v1/auth/login', { method: 'POST', body: JSON.stringify(body) }),
   refresh: (refreshToken: string) =>
-    rawRequest<AuthResponse>("/api/v1/auth/refresh", {
-      method: "POST",
+    rawRequest<AuthResponse>('/api/v1/auth/refresh', {
+      method: 'POST',
       body: JSON.stringify({ refreshToken }),
     }),
   logout: (refreshToken: string) =>
-    request<void>("/api/v1/auth/logout", {
-      method: "POST",
+    request<void>('/api/v1/auth/logout', {
+      method: 'POST',
       body: JSON.stringify({ refreshToken }),
     }),
-  logoutAll: () => request<void>("/api/v1/auth/logout-all", { method: "POST" }),
+  logoutAll: () => request<void>('/api/v1/auth/logout-all', { method: 'POST' }),
   verifyEmail: (token: string) =>
     rawRequest<void>(`/api/v1/auth/verify-email?token=${encodeURIComponent(token)}`),
 };
@@ -224,17 +226,17 @@ export interface ProfileResponse extends Profile {
 }
 
 export const profileApi = {
-  me: () => request<ProfileResponse>("/api/v1/profile/me"),
+  me: () => request<ProfileResponse>('/api/v1/profile/me'),
   update: (body: Partial<ProfileResponse>) =>
-    request<ProfileResponse>("/api/v1/profile/me", { method: "PUT", body: JSON.stringify(body) }),
+    request<ProfileResponse>('/api/v1/profile/me', { method: 'PUT', body: JSON.stringify(body) }),
   completeOnboarding: (body: {
     desiredProfession?: string;
     germanLevel?: LanguageLevel;
     recognitionStatus?: string;
     skills?: string[];
   }) =>
-    request<ProfileResponse>("/api/v1/profile/onboarding", {
-      method: "POST",
+    request<ProfileResponse>('/api/v1/profile/onboarding', {
+      method: 'POST',
       body: JSON.stringify(body),
     }),
 };
@@ -257,16 +259,15 @@ export interface SavedSearch extends SavedSearchBody {
 }
 
 export const savedSearchApi = {
-  list: () => request<SavedSearch[]>("/api/v1/saved-searches"),
+  list: () => request<SavedSearch[]>('/api/v1/saved-searches'),
   create: (body: SavedSearchBody) =>
-    request<SavedSearch>("/api/v1/saved-searches", { method: "POST", body: JSON.stringify(body) }),
+    request<SavedSearch>('/api/v1/saved-searches', { method: 'POST', body: JSON.stringify(body) }),
   update: (id: string, body: SavedSearchBody) =>
     request<SavedSearch>(`/api/v1/saved-searches/${id}`, {
-      method: "PUT",
+      method: 'PUT',
       body: JSON.stringify(body),
     }),
-  remove: (id: string) =>
-    request<void>(`/api/v1/saved-searches/${id}`, { method: "DELETE" }),
+  remove: (id: string) => request<void>(`/api/v1/saved-searches/${id}`, { method: 'DELETE' }),
 };
 
 // ---------- Anerkennung ----------
@@ -284,7 +285,7 @@ export interface AnerkennungStep {
 export interface AnerkennungCase {
   id: string;
   profession: string;
-  regulationType: "REGULATED" | "NON_REGULATED" | "UNKNOWN";
+  regulationType: 'REGULATED' | 'NON_REGULATED' | 'UNKNOWN';
   competentAuthority?: string;
   stage: string;
   progressPercent: number;
@@ -292,27 +293,27 @@ export interface AnerkennungCase {
 }
 
 export const anerkennungApi = {
-  me: () => request<AnerkennungCase | null>("/api/v1/anerkennung/me"),
+  me: () => request<AnerkennungCase | null>('/api/v1/anerkennung/me'),
   create: (body: { profession: string; regulationType?: string }) =>
-    request<AnerkennungCase>("/api/v1/anerkennung", {
-      method: "POST",
+    request<AnerkennungCase>('/api/v1/anerkennung', {
+      method: 'POST',
       body: JSON.stringify(body),
     }),
   toggleStep: (stepId: string) =>
-    request<AnerkennungCase>(`/api/v1/anerkennung/steps/${stepId}/toggle`, { method: "PATCH" }),
+    request<AnerkennungCase>(`/api/v1/anerkennung/steps/${stepId}/toggle`, { method: 'PATCH' }),
 };
 
 // ---------- Visa ----------
 
 export type VisaType =
-  | "BLUE_CARD"
-  | "SKILLED_WORKER_VOCATIONAL"
-  | "SKILLED_WORKER_ACADEMIC"
-  | "VOCATIONAL_TRAINING"
-  | "STUDY"
-  | "JOB_SEEKER"
-  | "RECOGNITION"
-  | "CHANCENKARTE";
+  | 'BLUE_CARD'
+  | 'SKILLED_WORKER_VOCATIONAL'
+  | 'SKILLED_WORKER_ACADEMIC'
+  | 'VOCATIONAL_TRAINING'
+  | 'STUDY'
+  | 'JOB_SEEKER'
+  | 'RECOGNITION'
+  | 'CHANCENKARTE';
 
 export interface VisaRequirement {
   id: string;
@@ -336,13 +337,13 @@ export interface VisaCase {
 }
 
 export const visaApi = {
-  me: () => request<VisaCase | null>("/api/v1/visa/me"),
+  me: () => request<VisaCase | null>('/api/v1/visa/me'),
   create: (body: { visaType: VisaType; embassyCity?: string }) =>
-    request<VisaCase>("/api/v1/visa", { method: "POST", body: JSON.stringify(body) }),
+    request<VisaCase>('/api/v1/visa', { method: 'POST', body: JSON.stringify(body) }),
   update: (body: { stage?: string; appointmentDate?: string; embassyCity?: string }) =>
-    request<VisaCase>("/api/v1/visa", { method: "PATCH", body: JSON.stringify(body) }),
+    request<VisaCase>('/api/v1/visa', { method: 'PATCH', body: JSON.stringify(body) }),
   toggleRequirement: (id: string) =>
-    request<VisaCase>(`/api/v1/visa/requirements/${id}/toggle`, { method: "PATCH" }),
+    request<VisaCase>(`/api/v1/visa/requirements/${id}/toggle`, { method: 'PATCH' }),
 };
 
 // ---------- Companies & reviews ----------
@@ -358,7 +359,7 @@ export interface Company {
   size?: string;
   country?: string;
   city?: string;
-  verificationStatus: "UNVERIFIED" | "PENDING_REVIEW" | "VERIFIED" | "REJECTED";
+  verificationStatus: 'UNVERIFIED' | 'PENDING_REVIEW' | 'VERIFIED' | 'REJECTED';
   ratingAvg?: number;
   ratingCount: number;
 }
@@ -392,15 +393,12 @@ export const companiesApi = {
     },
   ) =>
     request<CompanyReview>(`/api/v1/companies/${companyId}/reviews`, {
-      method: "POST",
+      method: 'POST',
       body: JSON.stringify(body),
     }),
-  requestVerification: (
-    id: string,
-    body: { tradeRegisterNumber?: string; note?: string },
-  ) =>
+  requestVerification: (id: string, body: { tradeRegisterNumber?: string; note?: string }) =>
     request<Company>(`/api/v1/companies/${id}/verification-request`, {
-      method: "POST",
+      method: 'POST',
       body: JSON.stringify(body),
     }),
 };
@@ -428,13 +426,13 @@ export interface CvHints {
 }
 
 export const documentsApi = {
-  list: () => request<DocumentSummary[]>("/api/v1/documents"),
+  list: () => request<DocumentSummary[]>('/api/v1/documents'),
   upload: async (file: Blob, name: string, type: string): Promise<DocumentSummary> => {
     const form = new FormData();
-    form.append("file", file, name);
-    form.append("type", type);
-    return request<DocumentSummary>(`/api/v1/documents`, { method: "POST", body: form });
+    form.append('file', file, name);
+    form.append('type', type);
+    return request<DocumentSummary>(`/api/v1/documents`, { method: 'POST', body: form });
   },
   autofill: (documentId: string) =>
-    request<CvHints>(`/api/v1/cv/${documentId}/autofill`, { method: "POST" }),
+    request<CvHints>(`/api/v1/cv/${documentId}/autofill`, { method: 'POST' }),
 };

@@ -1,5 +1,5 @@
-import { Stack } from "expo-router";
-import { useThemeStore } from "../../src/hooks/useColorScheme";
+import { Stack } from 'expo-router';
+import { useThemeStore } from '../../src/hooks/useColorScheme';
 
 export default function AuthLayout() {
   const { isDark } = useThemeStore();
@@ -8,8 +8,8 @@ export default function AuthLayout() {
     <Stack
       screenOptions={{
         headerShown: false,
-        contentStyle: { backgroundColor: isDark ? "#0f172a" : "#f8fafc" },
-        animation: "slide_from_right",
+        contentStyle: { backgroundColor: isDark ? '#0f172a' : '#f8fafc' },
+        animation: 'slide_from_right',
       }}
     />
   );

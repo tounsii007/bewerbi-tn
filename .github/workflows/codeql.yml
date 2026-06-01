@@ -1,7 +1,15 @@
 # CodeQL — GitHub's static analysis for security vulnerabilities.
-# Free for public repos. Catches SQL injection, XSS, path traversal,
-# hardcoded credentials, deserialization issues, etc. Findings show up
-# on the Security tab and as inline PR comments.
+# Catches SQL injection, XSS, path traversal, hardcoded credentials,
+# deserialization issues, etc.
+#
+# Publishing results to the Security tab (the SARIF "upload" step) requires
+# code scanning to be enabled for the repo. That is free for PUBLIC repos,
+# but on a PRIVATE repo it needs GitHub Advanced Security. To keep this scan
+# active in both cases without failing the check, we always run the full
+# CodeQL analysis and only upload results when the repository is public
+# (where the upload is guaranteed to succeed). The moment the repo is made
+# public — or GHAS is enabled — uploads resume automatically. See the
+# `upload` input on github/codeql-action/analyze.
 name: CodeQL
 
 on:
@@ -23,10 +31,32 @@ jobs:
       security-events: write
     steps:
       - uses: actions/checkout@v6
+
+      # Determine visibility independently of the triggering event payload
+      # (github.event.repository is not populated for `schedule` runs).
+      - name: Check repository visibility
+        id: vis
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          private=$(gh api "repos/${{ github.repository }}" --jq '.private')
+          if [ "$private" = "false" ]; then
+            echo "is_public=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "is_public=false" >> "$GITHUB_OUTPUT"
+          fi
+          echo "Repository private=$private (upload to code scanning: $([ "$private" = "false" ] && echo enabled || echo skipped))"
+
       - uses: github/codeql-action/init@v4
         with:
           languages: javascript-typescript
-      - uses: github/codeql-action/autobuild@v4
+          # JS/TS needs no compilation; this is the modern replacement for the
+          # deprecated standalone autobuild step.
+          build-mode: none
+
       - uses: github/codeql-action/analyze@v4
         with:
-          category: "/language:javascript-typescript"
+          category: '/language:javascript-typescript'
+          # Upload SARIF to the Security tab only when it can succeed (public
+          # repo / code scanning enabled). The analysis itself always runs.
+          upload: ${{ steps.vis.outputs.is_public == 'true' && 'always' || 'never' }}

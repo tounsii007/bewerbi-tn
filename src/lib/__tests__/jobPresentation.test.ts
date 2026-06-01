@@ -4,8 +4,7 @@ import { timeAgoDe, jobTypeBadgeVariant, jobTypeAccentClass } from '../jobPresen
 const FIXED_NOW = new Date('2026-06-15T12:00:00Z').getTime();
 const MS_PER_DAY = 86_400_000;
 
-const daysAgo = (n: number): string =>
-  new Date(FIXED_NOW - n * MS_PER_DAY).toISOString();
+const daysAgo = (n: number): string => new Date(FIXED_NOW - n * MS_PER_DAY).toISOString();
 
 beforeAll(() => {
   vi.useFakeTimers();

@@ -1,7 +1,7 @@
-import { View, Text } from "react-native";
-import Svg, { Circle } from "react-native-svg";
-import Animated, { useAnimatedProps, useSharedValue, withTiming } from "react-native-reanimated";
-import { useEffect } from "react";
+import { View, Text } from 'react-native';
+import Svg, { Circle } from 'react-native-svg';
+import Animated, { useAnimatedProps, useSharedValue, withTiming } from 'react-native-reanimated';
+import { useEffect } from 'react';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
@@ -18,8 +18,8 @@ export function ProgressRing({
   progress,
   size = 80,
   strokeWidth = 6,
-  color = "#2563EB",
-  bgColor = "#e2e8f0",
+  color = '#2563EB',
+  bgColor = '#e2e8f0',
   showLabel = true,
 }: ProgressRingProps) {
   const radius = (size - strokeWidth) / 2;

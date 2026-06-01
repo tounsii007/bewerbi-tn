@@ -1,8 +1,8 @@
-import { useEffect } from "react";
-import { View, Text, Dimensions, Platform } from "react-native";
-import { useRouter } from "expo-router";
-import * as SplashScreen from "expo-splash-screen";
-import { StatusBar } from "expo-status-bar";
+import { useEffect } from 'react';
+import { View, Text, Dimensions, Platform } from 'react-native';
+import { useRouter } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -11,14 +11,13 @@ import Animated, {
   withDelay,
   withSpring,
   Easing,
-  type SharedValue,
-} from "react-native-reanimated";
-import { useAuthStore } from "../src/stores/authStore";
+} from 'react-native-reanimated';
+import { useAuthStore } from '../src/stores/authStore';
 
-const { width } = Dimensions.get("window");
+const { width } = Dimensions.get('window');
 
 const heroGradient = Platform.select({
-  web: { background: "linear-gradient(135deg, #2563EB 0%, #1d4ed8 50%, #1e40af 100%)" },
+  web: { background: 'linear-gradient(135deg, #2563EB 0%, #1d4ed8 50%, #1e40af 100%)' },
   default: {},
 });
 
@@ -37,14 +36,14 @@ export default function SplashScreenPage() {
   const dotScale3 = useSharedValue(0);
 
   useEffect(() => {
-    if (Platform.OS !== "web") {
+    if (Platform.OS !== 'web') {
       SplashScreen.hideAsync();
     }
 
     // Logo animation
     logoScale.value = withSequence(
       withTiming(1.2, { duration: 600, easing: Easing.out(Easing.back(2)) }),
-      withSpring(1, { damping: 8 })
+      withSpring(1, { damping: 8 }),
     );
     logoOpacity.value = withTiming(1, { duration: 400 });
 
@@ -68,13 +67,13 @@ export default function SplashScreenPage() {
 
     const timer = setTimeout(() => {
       if (!session) {
-        router.replace("/(auth)/login");
-      } else if (profile?.role === "employer") {
-        router.replace("/(employer)/(dashboard)");
-      } else if (profile?.role === "admin") {
-        router.replace("/(admin)/users");
+        router.replace('/(auth)/login');
+      } else if (profile?.role === 'employer') {
+        router.replace('/(employer)/(dashboard)');
+      } else if (profile?.role === 'admin') {
+        router.replace('/(admin)/users');
       } else {
-        router.replace("/(applicant)/(home)");
+        router.replace('/(applicant)/(home)');
       }
     }, 2500);
 
@@ -96,17 +95,39 @@ export default function SplashScreenPage() {
     opacity: subtitleOpacity.value,
   }));
 
-  const dotStyle = (dotScale: SharedValue<number>) =>
-    useAnimatedStyle(() => ({
-      transform: [{ scale: dotScale.value }],
-      opacity: dotScale.value,
-    }));
+  // One animated style per dot. Hooks must be called unconditionally at the
+  // top level, so we declare them individually rather than in a factory.
+  const dotStyle1 = useAnimatedStyle(() => ({
+    transform: [{ scale: dotScale1.value }],
+    opacity: dotScale1.value,
+  }));
+  const dotStyle2 = useAnimatedStyle(() => ({
+    transform: [{ scale: dotScale2.value }],
+    opacity: dotScale2.value,
+  }));
+  const dotStyle3 = useAnimatedStyle(() => ({
+    transform: [{ scale: dotScale3.value }],
+    opacity: dotScale3.value,
+  }));
+  const dotStyles = [dotStyle1, dotStyle2, dotStyle3];
 
   return (
-    <View className="flex-1 bg-primary-500 items-center justify-center" style={{ flex: 1, backgroundColor: "#2563EB", alignItems: "center", justifyContent: "center", ...(heroGradient as any) }}>
+    <View
+      className="flex-1 bg-primary-500 items-center justify-center"
+      style={{
+        flex: 1,
+        backgroundColor: '#2563EB',
+        alignItems: 'center',
+        justifyContent: 'center',
+        ...(heroGradient as any),
+      }}
+    >
       {/* Logo */}
       <Animated.View
-        style={[logoStyle, Platform.select({ web: { boxShadow: "0 8px 32px rgba(0,0,0,0.2)" } as any, default: {} })]}
+        style={[
+          logoStyle,
+          Platform.select({ web: { boxShadow: '0 8px 32px rgba(0,0,0,0.2)' } as any, default: {} }),
+        ]}
         className="w-28 h-28 bg-white rounded-3xl items-center justify-center mb-6"
       >
         <Text className="text-5xl font-bold text-primary-500">B</Text>
@@ -141,12 +162,8 @@ export default function SplashScreenPage() {
 
       {/* Loading dots */}
       <View className="flex-row gap-2.5 mt-14">
-        {[dotScale1, dotScale2, dotScale3].map((dot, i) => (
-          <Animated.View
-            key={i}
-            style={dotStyle(dot)}
-            className="w-2.5 h-2.5 bg-white/80 rounded-full"
-          />
+        {dotStyles.map((style, i) => (
+          <Animated.View key={i} style={style} className="w-2.5 h-2.5 bg-white/80 rounded-full" />
         ))}
       </View>
     </View>

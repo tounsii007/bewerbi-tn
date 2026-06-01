@@ -1,7 +1,7 @@
-import { create } from "zustand";
-import { supabase, IS_MOCK_MODE } from "../lib/supabase";
-import { mockJobs, mockApplications } from "../lib/mockData";
-import type { Job, JobCategory, JobType, Application } from "../types";
+import { create } from 'zustand';
+import { supabase, IS_MOCK_MODE } from '../lib/supabase';
+import { mockJobs, mockApplications } from '../lib/mockData';
+import type { Job, JobCategory, JobType, Application } from '../types';
 
 interface JobFilters {
   category?: JobCategory;
@@ -27,19 +27,15 @@ interface JobState {
   fetchJobById: (id: string) => Promise<Job | null>;
   fetchMyApplications: (userId: string) => Promise<void>;
   fetchMyListings: (employerId: string) => Promise<void>;
-  applyToJob: (
-    jobId: string,
-    applicantId: string,
-    coverLetter: string,
-  ) => Promise<void>;
+  applyToJob: (jobId: string, applicantId: string, coverLetter: string) => Promise<void>;
   createJob: (job: Partial<Job>) => Promise<void>;
   toggleFavorite: (userId: string, jobId: string) => Promise<void>;
   fetchFavorites: (userId: string) => Promise<void>;
 }
 
-function errorMessage(e: unknown, fallback = "Unbekannter Fehler"): string {
+function errorMessage(e: unknown, fallback = 'Unbekannter Fehler'): string {
   if (e instanceof Error) return e.message;
-  if (typeof e === "string") return e;
+  if (typeof e === 'string') return e;
   return fallback;
 }
 
@@ -68,9 +64,7 @@ export const useJobStore = create<JobState>((set, get) => ({
         }
         if (filters.location) {
           const loc = filters.location.toLowerCase();
-          filtered = filtered.filter((j) =>
-            j.location.toLowerCase().includes(loc),
-          );
+          filtered = filtered.filter((j) => j.location.toLowerCase().includes(loc));
         }
         if (filters.search) {
           const s = filters.search.toLowerCase();
@@ -85,18 +79,15 @@ export const useJobStore = create<JobState>((set, get) => ({
         return;
       }
       let query = supabase
-        .from("jobs")
-        .select("*, employer:profiles(*)")
-        .eq("status", "active")
-        .order("created_at", { ascending: false });
-      if (filters.category) query = query.eq("category", filters.category);
-      if (filters.type) query = query.eq("type", filters.type);
-      if (filters.location)
-        query = query.ilike("location", `%${filters.location}%`);
+        .from('jobs')
+        .select('*, employer:profiles(*)')
+        .eq('status', 'active')
+        .order('created_at', { ascending: false });
+      if (filters.category) query = query.eq('category', filters.category);
+      if (filters.type) query = query.eq('type', filters.type);
+      if (filters.location) query = query.ilike('location', `%${filters.location}%`);
       if (filters.search)
-        query = query.or(
-          `title.ilike.%${filters.search}%,description.ilike.%${filters.search}%`,
-        );
+        query = query.or(`title.ilike.%${filters.search}%,description.ilike.%${filters.search}%`);
       const { data, error } = await query;
       if (error) throw error;
       set({ jobs: (data as Job[]) || [], loading: false });
@@ -111,9 +102,9 @@ export const useJobStore = create<JobState>((set, get) => ({
     }
     try {
       const { data, error } = await supabase
-        .from("jobs")
-        .select("*, employer:profiles(*)")
-        .eq("id", id)
+        .from('jobs')
+        .select('*, employer:profiles(*)')
+        .eq('id', id)
         .single();
       if (error) throw error;
       return data as Job;
@@ -125,17 +116,15 @@ export const useJobStore = create<JobState>((set, get) => ({
   fetchMyApplications: async (userId) => {
     if (IS_MOCK_MODE) {
       set({
-        myApplications: mockApplications.filter(
-          (a) => a.applicant_id === userId,
-        ),
+        myApplications: mockApplications.filter((a) => a.applicant_id === userId),
       });
       return;
     }
     const { data } = await supabase
-      .from("applications")
-      .select("*, job:jobs(*, employer:profiles(*))")
-      .eq("applicant_id", userId)
-      .order("created_at", { ascending: false });
+      .from('applications')
+      .select('*, job:jobs(*, employer:profiles(*))')
+      .eq('applicant_id', userId)
+      .order('created_at', { ascending: false });
     set({ myApplications: (data as Application[]) || [] });
   },
 
@@ -145,10 +134,10 @@ export const useJobStore = create<JobState>((set, get) => ({
       return;
     }
     const { data } = await supabase
-      .from("jobs")
-      .select("*")
-      .eq("employer_id", employerId)
-      .order("created_at", { ascending: false });
+      .from('jobs')
+      .select('*')
+      .eq('employer_id', employerId)
+      .order('created_at', { ascending: false });
     set({ myListings: (data as Job[]) || [] });
   },
 
@@ -159,7 +148,7 @@ export const useJobStore = create<JobState>((set, get) => ({
         id: `a${Date.now()}`,
         job_id: jobId,
         applicant_id: applicantId,
-        status: "pending",
+        status: 'pending',
         cover_letter: coverLetter,
         created_at: new Date().toISOString(),
         job: job || undefined,
@@ -167,11 +156,11 @@ export const useJobStore = create<JobState>((set, get) => ({
       mockApplications.push(newApp);
       return;
     }
-    const { error } = await supabase.from("applications").insert({
+    const { error } = await supabase.from('applications').insert({
       job_id: jobId,
       applicant_id: applicantId,
       cover_letter: coverLetter,
-      status: "pending",
+      status: 'pending',
     });
     if (error) throw error;
   },
@@ -181,22 +170,22 @@ export const useJobStore = create<JobState>((set, get) => ({
       const newJob: Job = {
         id: `j${Date.now()}`,
         employer_id: job.employer_id!,
-        title: job.title || "",
-        description: job.description || "",
-        category: job.category || "sonstige",
-        type: job.type || "job",
-        location: job.location || "",
-        requirements: job.requirements || "",
+        title: job.title || '',
+        description: job.description || '',
+        category: job.category || 'sonstige',
+        type: job.type || 'job',
+        location: job.location || '',
+        requirements: job.requirements || '',
         salary_range: job.salary_range || null,
         german_level: job.german_level || null,
-        status: "active",
+        status: 'active',
         created_at: new Date().toISOString(),
       };
       mockJobs.unshift(newJob);
       await get().fetchMyListings(job.employer_id!);
       return;
     }
-    const { error } = await supabase.from("jobs").insert(job);
+    const { error } = await supabase.from('jobs').insert(job);
     if (error) throw error;
     await get().fetchMyListings(job.employer_id!);
   },
@@ -208,13 +197,9 @@ export const useJobStore = create<JobState>((set, get) => ({
     if (IS_MOCK_MODE) return;
     try {
       if (isFav) {
-        await supabase
-          .from("favorites")
-          .delete()
-          .eq("user_id", userId)
-          .eq("job_id", jobId);
+        await supabase.from('favorites').delete().eq('user_id', userId).eq('job_id', jobId);
       } else {
-        await supabase.from("favorites").insert({ user_id: userId, job_id: jobId });
+        await supabase.from('favorites').insert({ user_id: userId, job_id: jobId });
       }
     } catch {
       set({ favorites: get().favorites });
@@ -223,13 +208,10 @@ export const useJobStore = create<JobState>((set, get) => ({
 
   fetchFavorites: async (userId) => {
     if (IS_MOCK_MODE) {
-      set({ favorites: ["j1"] });
+      set({ favorites: ['j1'] });
       return;
     }
-    const { data } = await supabase
-      .from("favorites")
-      .select("job_id")
-      .eq("user_id", userId);
+    const { data } = await supabase.from('favorites').select('job_id').eq('user_id', userId);
     const rows = (data as FavoriteRow[] | null) ?? [];
     set({ favorites: rows.map((f) => f.job_id) });
   },

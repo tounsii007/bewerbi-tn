@@ -1,11 +1,11 @@
-import { createContext, useCallback, useContext, useState, useEffect } from "react";
-import { View, Text, TouchableOpacity, Platform } from "react-native";
-import { AlertCircle, CheckCircle, Info, X } from "lucide-react-native";
-import Animated, { FadeInDown, FadeOut } from "react-native-reanimated";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { shadow } from "../../lib/shadows";
+import { createContext, useCallback, useContext, useState, useEffect } from 'react';
+import { View, Text, TouchableOpacity, Platform } from 'react-native';
+import { AlertCircle, CheckCircle, Info, X } from 'lucide-react-native';
+import Animated, { FadeInDown, FadeOut } from 'react-native-reanimated';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { shadow } from '../../lib/shadows';
 
-export type ToastVariant = "success" | "error" | "info" | "warning";
+export type ToastVariant = 'success' | 'error' | 'info' | 'warning';
 
 interface Toast {
   id: string;
@@ -15,18 +15,18 @@ interface Toast {
 }
 
 interface ToastContextValue {
-  show: (message: string, variant?: ToastVariant, action?: Toast["action"]) => void;
-  success: (message: string, action?: Toast["action"]) => void;
-  error: (message: string, action?: Toast["action"]) => void;
-  info: (message: string, action?: Toast["action"]) => void;
-  warning: (message: string, action?: Toast["action"]) => void;
+  show: (message: string, variant?: ToastVariant, action?: Toast['action']) => void;
+  success: (message: string, action?: Toast['action']) => void;
+  error: (message: string, action?: Toast['action']) => void;
+  info: (message: string, action?: Toast['action']) => void;
+  warning: (message: string, action?: Toast['action']) => void;
 }
 
 const ToastContext = createContext<ToastContextValue | null>(null);
 
 export function useToast(): ToastContextValue {
   const ctx = useContext(ToastContext);
-  if (!ctx) throw new Error("useToast() must be used within <ToastProvider>");
+  if (!ctx) throw new Error('useToast() must be used within <ToastProvider>');
   return ctx;
 }
 
@@ -35,20 +35,17 @@ const DEFAULT_DURATION_MS = 4000;
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
 
-  const show = useCallback<ToastContextValue["show"]>(
-    (message, variant = "info", action) => {
-      const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-      setToasts((t) => [...t, { id, message, variant, action }]);
-    },
-    [],
-  );
+  const show = useCallback<ToastContextValue['show']>((message, variant = 'info', action) => {
+    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    setToasts((t) => [...t, { id, message, variant, action }]);
+  }, []);
 
   const value: ToastContextValue = {
     show,
-    success: (m, a) => show(m, "success", a),
-    error: (m, a) => show(m, "error", a),
-    info: (m, a) => show(m, "info", a),
-    warning: (m, a) => show(m, "warning", a),
+    success: (m, a) => show(m, 'success', a),
+    error: (m, a) => show(m, 'error', a),
+    info: (m, a) => show(m, 'info', a),
+    warning: (m, a) => show(m, 'warning', a),
   };
 
   const dismiss = (id: string) => setToasts((t) => t.filter((x) => x.id !== id));
@@ -82,8 +79,8 @@ function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: () => void }
       exiting={FadeOut}
       className={`flex-row items-start gap-3 rounded-2xl px-4 py-3 max-w-lg w-full ${bg}`}
       style={[
-        Platform.OS === "web" ? undefined : shadow("lg"),
-        Platform.OS === "web" ? { boxShadow: "0 6px 20px rgba(0,0,0,0.15)" } : undefined,
+        Platform.OS === 'web' ? undefined : shadow('lg'),
+        Platform.OS === 'web' ? { boxShadow: '0 6px 20px rgba(0,0,0,0.15)' } : undefined,
       ]}
     >
       <Icon size={18} color={fg} />
@@ -115,14 +112,14 @@ function variantStyles(variant: ToastVariant): {
   Icon: typeof CheckCircle;
 } {
   switch (variant) {
-    case "success":
-      return { bg: "bg-success-100", fg: "#047857", Icon: CheckCircle };
-    case "error":
-      return { bg: "bg-accent-50", fg: "#991b1b", Icon: AlertCircle };
-    case "warning":
-      return { bg: "bg-warning-100", fg: "#92400e", Icon: AlertCircle };
-    case "info":
+    case 'success':
+      return { bg: 'bg-success-100', fg: '#047857', Icon: CheckCircle };
+    case 'error':
+      return { bg: 'bg-accent-50', fg: '#991b1b', Icon: AlertCircle };
+    case 'warning':
+      return { bg: 'bg-warning-100', fg: '#92400e', Icon: AlertCircle };
+    case 'info':
     default:
-      return { bg: "bg-primary-50", fg: "#1d4ed8", Icon: Info };
+      return { bg: 'bg-primary-50', fg: '#1d4ed8', Icon: Info };
   }
 }

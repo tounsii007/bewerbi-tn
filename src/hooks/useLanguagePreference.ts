@@ -1,9 +1,9 @@
-import { useEffect, useState, useCallback } from "react";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import { setLanguage, SUPPORTED_LANGUAGES, type SupportedLanguage } from "../i18n";
-import i18n from "../i18n";
+import { useEffect, useState, useCallback } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { setLanguage, SUPPORTED_LANGUAGES, type SupportedLanguage } from '../i18n';
+import i18n from '../i18n';
 
-const STORAGE_KEY = "bewerbi.language";
+const STORAGE_KEY = 'bewerbi.language';
 
 /**
  * Persisted language preference.

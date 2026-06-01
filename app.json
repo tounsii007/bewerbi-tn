@@ -25,11 +25,6 @@
       "edgeToEdgeEnabled": true,
       "package": "tn.bewerbi.app"
     },
-    "plugins": [
-      "expo-router",
-      "expo-localization",
-      "expo-image-picker",
-      "expo-document-picker"
-    ]
+    "plugins": ["expo-router", "expo-localization", "expo-image-picker", "expo-document-picker"]
   }
 }

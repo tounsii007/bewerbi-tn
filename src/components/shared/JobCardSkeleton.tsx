@@ -1,14 +1,14 @@
-import { View } from "react-native";
+import { View } from 'react-native';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
   withRepeat,
   withTiming,
   Easing,
-} from "react-native-reanimated";
-import { useEffect } from "react";
-import { useThemeStore } from "../../hooks/useColorScheme";
-import { shadow } from "../../lib/shadows";
+} from 'react-native-reanimated';
+import { useEffect } from 'react';
+import { useThemeStore } from '../../hooks/useColorScheme';
+import { shadow } from '../../lib/shadows';
 
 function Shimmer({
   width,
@@ -39,7 +39,7 @@ function Shimmer({
           width,
           height,
           borderRadius: rounded,
-          backgroundColor: isDark ? "#334155" : "#e5e7eb",
+          backgroundColor: isDark ? '#334155' : '#e5e7eb',
         },
         animatedStyle,
       ]}
@@ -52,11 +52,11 @@ export function JobCardSkeleton() {
   return (
     <View
       className={`rounded-2xl mb-3 overflow-hidden ${
-        isDark ? "bg-dark-card border border-dark-border" : "bg-white"
+        isDark ? 'bg-dark-card border border-dark-border' : 'bg-white'
       }`}
-      style={isDark ? undefined : shadow("md")}
+      style={isDark ? undefined : shadow('md')}
     >
-      <View className={`h-1 ${isDark ? "bg-dark-border" : "bg-gray-200"}`} />
+      <View className={`h-1 ${isDark ? 'bg-dark-border' : 'bg-gray-200'}`} />
       <View className="p-5">
         <View className="flex-row gap-2 mb-3">
           <Shimmer width={60} height={20} />

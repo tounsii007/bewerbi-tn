@@ -8,6 +8,7 @@ und das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Hinzugefügt
+
 - Umfassende README mit Feature-Liste, Tech-Stack, Architektur, Setup
 - `CHANGELOG.md` (Keep-a-Changelog)
 - `CONTRIBUTING.md` mit Conventional-Commits und PR-Checkliste
@@ -16,6 +17,7 @@ und das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [1.0.0]
 
 ### Hinzugefügt
+
 - Expo SDK 54 + React Native 0.81 + React 19 Mobile App
 - expo-router 6 mit file-based Routing in Route Groups:
   `(auth)` / `(applicant)` / `(employer)` / `(admin)`
