@@ -26,39 +26,94 @@ interface Field {
 }
 
 const FIELDS: Field[] = [
-  { key: "firstName", weight: 10, labelKey: "auth.firstName",
-    actionKey: "profileAction.addFirstName", route: "/(applicant)/(profile)/edit",
-    check: (p) => !!p.first_name?.trim() },
-  { key: "lastName", weight: 10, labelKey: "auth.lastName",
-    actionKey: "profileAction.addLastName", route: "/(applicant)/(profile)/edit",
-    check: (p) => !!p.last_name?.trim() },
-  { key: "phone", weight: 8, labelKey: "profile.phone",
-    actionKey: "profileAction.addPhone", route: "/(applicant)/(profile)/edit",
-    check: (p) => !!p.phone?.trim() },
-  { key: "city", weight: 6, labelKey: "profile.city",
-    actionKey: "profileAction.addCity", route: "/(applicant)/(profile)/edit",
-    check: (p) => !!p.city?.trim() },
-  { key: "country", weight: 4, labelKey: "profile.country",
-    actionKey: "profileAction.addCountry", route: "/(applicant)/(profile)/edit",
-    check: (p) => !!p.country?.trim() },
-  { key: "bio", weight: 12, labelKey: "profile.bio",
-    actionKey: "profileAction.addBio", route: "/(applicant)/(profile)/edit",
-    check: (p) => !!p.bio?.trim() },
-  { key: "photo", weight: 10, labelKey: "profile.photo",
-    actionKey: "profileAction.addPhoto", route: "/(applicant)/(profile)/edit",
-    check: (p) => !!p.photo_url?.trim() },
-  { key: "desiredProfession", weight: 10, labelKey: "onboarding.step1Title",
-    actionKey: "profileAction.addProfession", route: "/(applicant)/onboarding",
-    check: (p) => !!p.desired_profession?.trim() },
-  { key: "germanLevel", weight: 15, labelKey: "profile.level",
-    actionKey: "profileAction.addGerman", route: "/(applicant)/onboarding",
-    check: (p) => !!p.german_level },
-  { key: "recognitionStatus", weight: 5, labelKey: "anerkennung.title",
-    actionKey: "profileAction.addRecognition", route: "/(applicant)/anerkennung",
-    check: (p) => !!p.recognition_status },
-  { key: "skills", weight: 10, labelKey: "onboarding.step4Title",
-    actionKey: "profileAction.addSkills", route: "/(applicant)/onboarding",
-    check: (p) => (p.skills ?? []).length > 0 },
+  {
+    key: 'firstName',
+    weight: 10,
+    labelKey: 'auth.firstName',
+    actionKey: 'profileAction.addFirstName',
+    route: '/(applicant)/(profile)/edit',
+    check: (p) => !!p.first_name?.trim(),
+  },
+  {
+    key: 'lastName',
+    weight: 10,
+    labelKey: 'auth.lastName',
+    actionKey: 'profileAction.addLastName',
+    route: '/(applicant)/(profile)/edit',
+    check: (p) => !!p.last_name?.trim(),
+  },
+  {
+    key: 'phone',
+    weight: 8,
+    labelKey: 'profile.phone',
+    actionKey: 'profileAction.addPhone',
+    route: '/(applicant)/(profile)/edit',
+    check: (p) => !!p.phone?.trim(),
+  },
+  {
+    key: 'city',
+    weight: 6,
+    labelKey: 'profile.city',
+    actionKey: 'profileAction.addCity',
+    route: '/(applicant)/(profile)/edit',
+    check: (p) => !!p.city?.trim(),
+  },
+  {
+    key: 'country',
+    weight: 4,
+    labelKey: 'profile.country',
+    actionKey: 'profileAction.addCountry',
+    route: '/(applicant)/(profile)/edit',
+    check: (p) => !!p.country?.trim(),
+  },
+  {
+    key: 'bio',
+    weight: 12,
+    labelKey: 'profile.bio',
+    actionKey: 'profileAction.addBio',
+    route: '/(applicant)/(profile)/edit',
+    check: (p) => !!p.bio?.trim(),
+  },
+  {
+    key: 'photo',
+    weight: 10,
+    labelKey: 'profile.photo',
+    actionKey: 'profileAction.addPhoto',
+    route: '/(applicant)/(profile)/edit',
+    check: (p) => !!p.photo_url?.trim(),
+  },
+  {
+    key: 'desiredProfession',
+    weight: 10,
+    labelKey: 'onboarding.step1Title',
+    actionKey: 'profileAction.addProfession',
+    route: '/(applicant)/onboarding',
+    check: (p) => !!p.desired_profession?.trim(),
+  },
+  {
+    key: 'germanLevel',
+    weight: 15,
+    labelKey: 'profile.level',
+    actionKey: 'profileAction.addGerman',
+    route: '/(applicant)/onboarding',
+    check: (p) => !!p.german_level,
+  },
+  {
+    key: 'recognitionStatus',
+    weight: 5,
+    labelKey: 'anerkennung.title',
+    actionKey: 'profileAction.addRecognition',
+    route: '/(applicant)/anerkennung',
+    check: (p) => !!p.recognition_status,
+  },
+  {
+    key: 'skills',
+    weight: 10,
+    labelKey: 'onboarding.step4Title',
+    actionKey: 'profileAction.addSkills',
+    route: '/(applicant)/onboarding',
+    check: (p) => (p.skills ?? []).length > 0,
+  },
 ];
 
 export interface CompletenessResult {
@@ -76,10 +131,10 @@ export interface MissingField {
   route: string;
 }
 
-export type CompletenessTier = "starter" | "mover" | "advanced" | "complete";
+export type CompletenessTier = 'starter' | 'mover' | 'advanced' | 'complete';
 
 export function compute(profile: ProfileForCompleteness | null): CompletenessResult {
-  if (!profile) return { percent: 0, tier: "starter", missing: [], nextAction: null };
+  if (!profile) return { percent: 0, tier: 'starter', missing: [], nextAction: null };
 
   let percent = 0;
   const missing: MissingField[] = [];
@@ -99,26 +154,24 @@ export function compute(profile: ProfileForCompleteness | null): CompletenessRes
   percent = Math.min(100, percent);
 
   // Next action: heaviest missing field (highest impact)
-  const nextAction = missing.length
-    ? [...missing].sort((a, b) => b.weight - a.weight)[0]
-    : null;
+  const nextAction = missing.length ? [...missing].sort((a, b) => b.weight - a.weight)[0] : null;
 
   return { percent, tier: tierFor(percent), missing, nextAction };
 }
 
 export function tierFor(percent: number): CompletenessTier {
-  if (percent >= 100) return "complete";
-  if (percent >= 75) return "advanced";
-  if (percent >= 40) return "mover";
-  return "starter";
+  if (percent >= 100) return 'complete';
+  if (percent >= 75) return 'advanced';
+  if (percent >= 40) return 'mover';
+  return 'starter';
 }
 
 export const TIER_META: Record<
   CompletenessTier,
   { labelKey: string; color: string; bgClass: string; emoji: string }
 > = {
-  starter: { labelKey: "tier.starter", color: "#6b7280", bgClass: "bg-gray-100", emoji: "🌱" },
-  mover: { labelKey: "tier.mover", color: "#2563EB", bgClass: "bg-primary-50", emoji: "🚀" },
-  advanced: { labelKey: "tier.advanced", color: "#7c3aed", bgClass: "bg-purple-50", emoji: "⭐" },
-  complete: { labelKey: "tier.complete", color: "#16a34a", bgClass: "bg-success-100", emoji: "🏆" },
+  starter: { labelKey: 'tier.starter', color: '#6b7280', bgClass: 'bg-gray-100', emoji: '🌱' },
+  mover: { labelKey: 'tier.mover', color: '#2563EB', bgClass: 'bg-primary-50', emoji: '🚀' },
+  advanced: { labelKey: 'tier.advanced', color: '#7c3aed', bgClass: 'bg-purple-50', emoji: '⭐' },
+  complete: { labelKey: 'tier.complete', color: '#16a34a', bgClass: 'bg-success-100', emoji: '🏆' },
 };

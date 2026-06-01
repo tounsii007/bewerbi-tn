@@ -1,9 +1,9 @@
-import { create } from "zustand";
-import { persist, createJSONStorage } from "zustand/middleware";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import { IS_API_MODE, savedSearchApi, type SavedSearchBody } from "../lib/apiClient";
-import type { AlertFrequency } from "../lib/savedSearchHelpers";
-import type { JobCategory, JobType, LanguageLevel } from "../types";
+import { create } from 'zustand';
+import { persist, createJSONStorage } from 'zustand/middleware';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { IS_API_MODE, savedSearchApi, type SavedSearchBody } from '../lib/apiClient';
+import type { AlertFrequency } from '../lib/savedSearchHelpers';
+import type { JobCategory, JobType, LanguageLevel } from '../types';
 
 export interface SavedSearch {
   id: string;
@@ -24,7 +24,7 @@ interface SavedSearchState {
   searches: SavedSearch[];
   loading: boolean;
   load: () => Promise<void>;
-  create: (input: Omit<SavedSearch, "id" | "createdAt">) => Promise<SavedSearch>;
+  create: (input: Omit<SavedSearch, 'id' | 'createdAt'>) => Promise<SavedSearch>;
   update: (id: string, input: Partial<SavedSearch>) => Promise<void>;
   markViewed: (id: string) => Promise<void>;
   setAlertFrequency: (id: string, frequency: AlertFrequency) => Promise<void>;
@@ -45,7 +45,7 @@ export const useSavedSearchStore = create<SavedSearchState>()(
           set({
             searches: remote.map((s) => ({
               ...s,
-              alertFrequency: "DAILY" as const,
+              alertFrequency: 'DAILY' as const,
               createdAt: new Date().toISOString(),
             })),
             loading: false,
@@ -117,7 +117,7 @@ export const useSavedSearchStore = create<SavedSearchState>()(
       setAlertFrequency: async (id, frequency) => {
         await get().update(id, {
           alertFrequency: frequency,
-          alertsEnabled: frequency !== "OFF",
+          alertsEnabled: frequency !== 'OFF',
         });
       },
 
@@ -129,7 +129,7 @@ export const useSavedSearchStore = create<SavedSearchState>()(
       },
     }),
     {
-      name: "bewerbi.saved-searches",
+      name: 'bewerbi.saved-searches',
       storage: createJSONStorage(() => AsyncStorage),
     },
   ),

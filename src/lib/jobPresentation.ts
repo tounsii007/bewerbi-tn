@@ -1,19 +1,19 @@
-import type { JobType } from "../types";
+import type { JobType } from '../types';
 
-export type BadgeVariant = "default" | "info" | "success" | "warning" | "error";
+export type BadgeVariant = 'default' | 'info' | 'success' | 'warning' | 'error';
 
 export const jobTypeBadgeVariant: Record<JobType, BadgeVariant> = {
-  job: "info",
-  ausbildung: "success",
-  studium: "warning",
-  sprachkurs: "default",
+  job: 'info',
+  ausbildung: 'success',
+  studium: 'warning',
+  sprachkurs: 'default',
 };
 
 export const jobTypeAccentClass: Record<JobType, string> = {
-  job: "bg-primary-500",
-  ausbildung: "bg-success-500",
-  studium: "bg-warning-500",
-  sprachkurs: "bg-gray-400",
+  job: 'bg-primary-500',
+  ausbildung: 'bg-success-500',
+  studium: 'bg-warning-500',
+  sprachkurs: 'bg-gray-400',
 };
 
 const MS_PER_SECOND = 1000;
@@ -46,15 +46,15 @@ export function timeAgoDe(date: string): string {
   const diffMs = Date.now() - new Date(date).getTime();
   const days = Math.floor(diffMs / MS_PER_DAY);
 
-  if (days <= 0) return "Heute";
-  if (days === 1) return "Gestern";
+  if (days <= 0) return 'Heute';
+  if (days === 1) return 'Gestern';
   if (days < DAYS_PER_MONTH) return `vor ${days} Tagen`;
 
   if (days < DAYS_PER_YEAR) {
     const months = Math.floor(days / DAYS_PER_MONTH);
-    return `vor ${months} ${pluralizeDe(months, "Monat", "Monaten")}`;
+    return `vor ${months} ${pluralizeDe(months, 'Monat', 'Monaten')}`;
   }
 
   const years = Math.floor(days / DAYS_PER_YEAR);
-  return `vor ${years} ${pluralizeDe(years, "Jahr", "Jahren")}`;
+  return `vor ${years} ${pluralizeDe(years, 'Jahr', 'Jahren')}`;
 }

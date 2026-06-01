@@ -1,5 +1,5 @@
-import { create } from "zustand";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import { create } from 'zustand';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 interface ThemeState {
   isDark: boolean;
@@ -12,10 +12,10 @@ export const useThemeStore = create<ThemeState>((set, get) => ({
   toggleTheme: async () => {
     const newValue = !get().isDark;
     set({ isDark: newValue });
-    await AsyncStorage.setItem("theme", newValue ? "dark" : "light");
+    await AsyncStorage.setItem('theme', newValue ? 'dark' : 'light');
   },
   loadTheme: async () => {
-    const theme = await AsyncStorage.getItem("theme");
-    set({ isDark: theme === "dark" });
+    const theme = await AsyncStorage.getItem('theme');
+    set({ isDark: theme === 'dark' });
   },
 }));

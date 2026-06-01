@@ -1,6 +1,6 @@
-import type { JobCategory, JobType, LanguageLevel } from "../types";
+import type { JobCategory, JobType, LanguageLevel } from '../types';
 
-export type AlertFrequency = "INSTANT" | "DAILY" | "WEEKLY" | "OFF";
+export type AlertFrequency = 'INSTANT' | 'DAILY' | 'WEEKLY' | 'OFF';
 
 export interface SavedSearchFilters {
   query?: string | null;
@@ -12,17 +12,17 @@ export interface SavedSearchFilters {
 }
 
 const CATEGORY_LABELS: Record<JobCategory, string> = {
-  it: "IT",
-  pflege: "Pflege",
-  transport: "Transport",
-  sonstige: "Sonstige",
+  it: 'IT',
+  pflege: 'Pflege',
+  transport: 'Transport',
+  sonstige: 'Sonstige',
 };
 
 const TYPE_LABELS: Record<JobType, string> = {
-  job: "Job",
-  ausbildung: "Ausbildung",
-  studium: "Studium",
-  sprachkurs: "Sprachkurs",
+  job: 'Job',
+  ausbildung: 'Ausbildung',
+  studium: 'Studium',
+  sprachkurs: 'Sprachkurs',
 };
 
 /**
@@ -37,33 +37,31 @@ export function smartName(filters: SavedSearchFilters): string {
   if (filters.location) parts.push(filters.location);
   if (filters.minGermanLevel) parts.push(`Deutsch ${filters.minGermanLevel}+`);
   if (filters.salaryMin) parts.push(`ab ${Math.round(filters.salaryMin / 1000)}k €`);
-  return parts.length > 0 ? parts.join(" · ") : "Alle Stellen";
+  return parts.length > 0 ? parts.join(' · ') : 'Alle Stellen';
 }
 
 export const ALERT_FREQUENCY_LABELS: Record<AlertFrequency, string> = {
-  INSTANT: "Sofort",
-  DAILY: "Täglich",
-  WEEKLY: "Wöchentlich",
-  OFF: "Aus",
+  INSTANT: 'Sofort',
+  DAILY: 'Täglich',
+  WEEKLY: 'Wöchentlich',
+  OFF: 'Aus',
 };
 
 /**
  * Client-side helper: count how many jobs match a saved search in the
  * currently loaded list. Used for the "X neue seit letztem Besuch" badge.
  */
-export function matchJobs<T extends {
-  title: string;
-  description?: string;
-  category: JobCategory;
-  type: JobType;
-  location: string;
-  german_level?: LanguageLevel | null;
-  created_at: string;
-}>(
-  jobs: T[],
-  filters: SavedSearchFilters,
-  since?: string,
-): { total: number; fresh: number } {
+export function matchJobs<
+  T extends {
+    title: string;
+    description?: string;
+    category: JobCategory;
+    type: JobType;
+    location: string;
+    german_level?: LanguageLevel | null;
+    created_at: string;
+  },
+>(jobs: T[], filters: SavedSearchFilters, since?: string): { total: number; fresh: number } {
   const q = filters.query?.toLowerCase();
   const loc = filters.location?.toLowerCase();
   const sinceTs = since ? new Date(since).getTime() : 0;
@@ -74,16 +72,13 @@ export function matchJobs<T extends {
     if (filters.type && job.type !== filters.type) continue;
     if (loc && !job.location.toLowerCase().includes(loc)) continue;
     if (q) {
-      const blob = `${job.title} ${job.description ?? ""}`.toLowerCase();
+      const blob = `${job.title} ${job.description ?? ''}`.toLowerCase();
       if (!blob.includes(q)) continue;
     }
     if (filters.minGermanLevel) {
-      const levelOrder: LanguageLevel[] = ["A1", "A2", "B1", "B2", "C1", "C2"];
+      const levelOrder: LanguageLevel[] = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
       const job_level = job.german_level;
-      if (
-        job_level &&
-        levelOrder.indexOf(job_level) < levelOrder.indexOf(filters.minGermanLevel)
-      ) {
+      if (job_level && levelOrder.indexOf(job_level) < levelOrder.indexOf(filters.minGermanLevel)) {
         continue;
       }
     }

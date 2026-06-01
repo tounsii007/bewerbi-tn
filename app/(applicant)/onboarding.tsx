@@ -1,7 +1,7 @@
-import { useRouter } from "expo-router";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { OnboardingQuiz, type OnboardingResult } from "../../src/components/shared/OnboardingQuiz";
-import { IS_API_MODE, profileApi } from "../../src/lib/apiClient";
+import { useRouter } from 'expo-router';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { OnboardingQuiz, type OnboardingResult } from '../../src/components/shared/OnboardingQuiz';
+import { IS_API_MODE, profileApi } from '../../src/lib/apiClient';
 
 export default function OnboardingScreen() {
   const router = useRouter();
@@ -19,13 +19,13 @@ export default function OnboardingScreen() {
         // fail silently — user can update profile later
       }
     }
-    router.replace("/(applicant)/(home)");
+    router.replace('/(applicant)/(home)');
   };
 
-  const handleSkip = () => router.replace("/(applicant)/(home)");
+  const handleSkip = () => router.replace('/(applicant)/(home)');
 
   return (
-    <SafeAreaView className="flex-1" edges={["top", "bottom"]}>
+    <SafeAreaView className="flex-1" edges={['top', 'bottom']}>
       <OnboardingQuiz onComplete={handleComplete} onSkip={handleSkip} />
     </SafeAreaView>
   );

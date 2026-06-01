@@ -22,23 +22,24 @@ Die App verbindet **Bewerber:innen**, **Arbeitgeber** und ein **Admin-Team** in 
 
 ## Tech-Stack
 
-| Bereich | Technologie |
-|---|---|
-| Framework | Expo SDK 54, React Native 0.81, React 19 |
-| Sprache | TypeScript 5.9 |
-| Routing | expo-router 6 (file-based) |
-| Styling | NativeWind 4 + Tailwind 3 |
-| State | Zustand 5 |
-| Backend | Supabase (Auth + Postgres + Storage) |
-| Formulare | react-hook-form + zod |
-| i18n | i18next + react-i18next + expo-localization |
-| Animation | react-native-reanimated 4, lottie-react-native |
-| Icons | lucide-react-native |
-| Media | expo-image, expo-image-picker, expo-document-picker |
+| Bereich   | Technologie                                         |
+| --------- | --------------------------------------------------- |
+| Framework | Expo SDK 54, React Native 0.81, React 19            |
+| Sprache   | TypeScript 5.9                                      |
+| Routing   | expo-router 6 (file-based)                          |
+| Styling   | NativeWind 4 + Tailwind 3                           |
+| State     | Zustand 5                                           |
+| Backend   | Supabase (Auth + Postgres + Storage)                |
+| Formulare | react-hook-form + zod                               |
+| i18n      | i18next + react-i18next + expo-localization         |
+| Animation | react-native-reanimated 4, lottie-react-native      |
+| Icons     | lucide-react-native                                 |
+| Media     | expo-image, expo-image-picker, expo-document-picker |
 
 ## Architektur
 
 ### Route Groups (`app/`)
+
 File-based Routing via expo-router mit klar getrennten Bereichen:
 
 ```
@@ -80,6 +81,7 @@ Tabellen liegen vollständig versioniert in [`supabase-schema.sql`](supabase-sch
 ## Setup
 
 ### Voraussetzungen
+
 - Node.js 20+
 - pnpm oder npm
 - Expo CLI: `npm i -g expo`
@@ -89,6 +91,7 @@ Tabellen liegen vollständig versioniert in [`supabase-schema.sql`](supabase-sch
 ### Konfiguration
 
 1. Repo klonen und Abhängigkeiten installieren:
+
    ```bash
    git clone https://github.com/tounsii007/bewerbi-tn.git
    cd bewerbi-tn

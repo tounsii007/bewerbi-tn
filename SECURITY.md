@@ -19,12 +19,12 @@ A useful report includes:
 
 ## Response timeline
 
-| Severity  | Acknowledgement | Fix target |
-|-----------|----------------|-----------|
-| Critical  | 1 business day  | 7 days    |
-| High      | 2 business days | 14 days   |
-| Medium    | 3 business days | 30 days   |
-| Low       | 5 business days | 90 days   |
+| Severity | Acknowledgement | Fix target |
+| -------- | --------------- | ---------- |
+| Critical | 1 business day  | 7 days     |
+| High     | 2 business days | 14 days    |
+| Medium   | 3 business days | 30 days    |
+| Low      | 5 business days | 90 days    |
 
 ## Supported versions
 

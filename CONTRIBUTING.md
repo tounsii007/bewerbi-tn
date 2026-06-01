@@ -39,6 +39,7 @@ Vielen Dank fürs Beitragen!
 Erlaubte Scopes: `applicant`, `employer`, `admin`, `auth`, `chat`, `i18n`, `schema`, `ui`, `infra`.
 
 Beispiele:
+
 - `feat(applicant): add job filter by salary range`
 - `fix(auth): handle expired Supabase refresh token`
 - `data(schema): add `salary_currency` column to jobs`
@@ -63,6 +64,7 @@ Beispiele:
 ## Localization
 
 UI-Strings landen in `src/i18n/<lang>.json`:
+
 - `de.json` (Master)
 - `ar.json` (RTL)
 - `fr.json`

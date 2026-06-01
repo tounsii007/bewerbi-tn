@@ -1,16 +1,16 @@
-import { create } from "zustand";
-import { persist, createJSONStorage } from "zustand/middleware";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import { supabase, IS_MOCK_MODE } from "../lib/supabase";
-import { mockProfiles } from "../lib/mockData";
+import { create } from 'zustand';
+import { persist, createJSONStorage } from 'zustand/middleware';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { supabase, IS_MOCK_MODE } from '../lib/supabase';
+import { mockProfiles } from '../lib/mockData';
 import {
   authApi,
   configureApi,
   IS_API_MODE,
   setTokens as apiSetTokens,
   type AuthResponse,
-} from "../lib/apiClient";
-import type { Profile, UserRole } from "../types";
+} from '../lib/apiClient';
+import type { Profile, UserRole } from '../types';
 
 interface SessionUser {
   id: string;
@@ -102,9 +102,9 @@ export const useAuthStore = create<AuthState>()(
           }
           if (IS_MOCK_MODE) {
             let profile = mockProfiles[0];
-            if (email.includes("employer") || email.includes("arbeitgeber")) {
+            if (email.includes('employer') || email.includes('arbeitgeber')) {
               profile = mockProfiles[1];
-            } else if (email.includes("admin")) {
+            } else if (email.includes('admin')) {
               profile = mockProfiles[3];
             }
             set({ session: mockSessionFor(profile), profile });
@@ -124,7 +124,7 @@ export const useAuthStore = create<AuthState>()(
               password,
               firstName,
               lastName,
-              role: role === "applicant" ? "APPLICANT" : "EMPLOYER",
+              role: role === 'applicant' ? 'APPLICANT' : 'EMPLOYER',
             });
             apiSetTokens(resp);
             set({
@@ -138,15 +138,15 @@ export const useAuthStore = create<AuthState>()(
           const { data, error } = await supabase.auth.signUp({ email, password });
           if (error) throw error;
           if (data.user) {
-            const { error: profileError } = await supabase.from("profiles").insert({
+            const { error: profileError } = await supabase.from('profiles').insert({
               user_id: data.user.id,
               role,
               first_name: firstName,
               last_name: lastName,
-              phone: "",
-              city: "",
-              country: "Tunesien",
-              bio: "",
+              phone: '',
+              city: '',
+              country: 'Tunesien',
+              bio: '',
             });
             if (profileError) throw profileError;
           }
@@ -176,9 +176,9 @@ export const useAuthStore = create<AuthState>()(
           const { session } = get();
           if (!session?.user) return;
           const { data, error } = await supabase
-            .from("profiles")
-            .select("*")
-            .eq("user_id", session.user.id)
+            .from('profiles')
+            .select('*')
+            .eq('user_id', session.user.id)
             .single();
           if (!error) set({ profile: data as Profile });
         },
@@ -199,7 +199,7 @@ export const useAuthStore = create<AuthState>()(
       };
     },
     {
-      name: "bewerbi.auth",
+      name: 'bewerbi.auth',
       storage: createJSONStorage(() => AsyncStorage),
       // Only persist tokens + user id; everything else is derived or stale.
       partialize: (state) => ({
@@ -215,7 +215,7 @@ export const useAuthStore = create<AuthState>()(
             accessTokenExpiresIn: 0,
             refreshToken: state.tokens.refreshToken,
             refreshTokenExpiresAt: state.tokens.refreshTokenExpiresAt,
-            user: { id: state.session?.user.id ?? "", email: "", role: "", emailVerified: false },
+            user: { id: state.session?.user.id ?? '', email: '', role: '', emailVerified: false },
           });
         }
       },

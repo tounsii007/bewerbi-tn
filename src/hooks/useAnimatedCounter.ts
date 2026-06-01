@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from 'react';
 
 /**
  * Eases a number from its previous value to the new target over `duration` ms.
@@ -12,7 +12,7 @@ export function useAnimatedCounter(target: number, duration = 900): number {
 
   useEffect(() => {
     const raf =
-      typeof globalThis.requestAnimationFrame === "function"
+      typeof globalThis.requestAnimationFrame === 'function'
         ? globalThis.requestAnimationFrame
         : null;
     if (!raf) {
@@ -35,7 +35,7 @@ export function useAnimatedCounter(target: number, duration = 900): number {
 
     frame.current = raf(step);
     return () => {
-      if (frame.current != null && typeof globalThis.cancelAnimationFrame === "function") {
+      if (frame.current != null && typeof globalThis.cancelAnimationFrame === 'function') {
         globalThis.cancelAnimationFrame(frame.current);
       }
     };

@@ -22,13 +22,11 @@ const PLACEHOLDER_URL = 'https://your-project.supabase.co';
 const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL;
 const SUPABASE_ANON_KEY = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
 
-export const IS_MOCK_MODE: boolean =
-  !SUPABASE_URL || SUPABASE_URL === PLACEHOLDER_URL;
+export const IS_MOCK_MODE: boolean = !SUPABASE_URL || SUPABASE_URL === PLACEHOLDER_URL;
 
 function createRealClient(): SupabaseClient {
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
   const { createClient } = require('@supabase/supabase-js');
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
+
   const AsyncStorage = require('@react-native-async-storage/async-storage').default;
 
   return createClient(SUPABASE_URL!, SUPABASE_ANON_KEY!, {
@@ -60,6 +58,4 @@ function createMockClient(): SupabaseClient {
   });
 }
 
-export const supabase: SupabaseClient = IS_MOCK_MODE
-  ? createMockClient()
-  : createRealClient();
+export const supabase: SupabaseClient = IS_MOCK_MODE ? createMockClient() : createRealClient();

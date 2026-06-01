@@ -1,10 +1,10 @@
-export type UserRole = "applicant" | "employer" | "admin";
+export type UserRole = 'applicant' | 'employer' | 'admin';
 
-export type JobCategory = "it" | "pflege" | "transport" | "sonstige";
-export type JobType = "job" | "ausbildung" | "studium" | "sprachkurs";
-export type ApplicationStatus = "pending" | "reviewed" | "accepted" | "rejected";
-export type LanguageLevel = "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
-export type DocumentType = "cv" | "diploma" | "certificate" | "transcript";
+export type JobCategory = 'it' | 'pflege' | 'transport' | 'sonstige';
+export type JobType = 'job' | 'ausbildung' | 'studium' | 'sprachkurs';
+export type ApplicationStatus = 'pending' | 'reviewed' | 'accepted' | 'rejected';
+export type LanguageLevel = 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2';
+export type DocumentType = 'cv' | 'diploma' | 'certificate' | 'transcript';
 
 export interface Profile {
   id: string;
@@ -70,7 +70,7 @@ export interface Job {
   salary_range: string | null;
   german_level: LanguageLevel | null;
   created_at: string;
-  status: "active" | "closed";
+  status: 'active' | 'closed';
   employer?: Profile;
 }
 

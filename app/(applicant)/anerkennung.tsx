@@ -1,19 +1,21 @@
-import { useEffect, useState } from "react";
-import { View, Text, ScrollView, TouchableOpacity, TextInput, Platform } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { useTranslation } from "react-i18next";
-import { Check, Building2, GraduationCap } from "lucide-react-native";
-import Animated, { FadeInDown } from "react-native-reanimated";
-import { useThemeStore } from "../../src/hooks/useColorScheme";
-import { anerkennungApi, IS_API_MODE, type AnerkennungCase } from "../../src/lib/apiClient";
+import { useEffect, useState } from 'react';
+import { View, Text, ScrollView, TouchableOpacity, TextInput, Platform } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useTranslation } from 'react-i18next';
+import { Check, Building2, GraduationCap } from 'lucide-react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
+import { useThemeStore } from '../../src/hooks/useColorScheme';
+import { anerkennungApi, IS_API_MODE, type AnerkennungCase } from '../../src/lib/apiClient';
 
 export default function AnerkennungScreen() {
   const { t } = useTranslation();
   const { isDark } = useThemeStore();
   const [caseData, setCaseData] = useState<AnerkennungCase | null>(null);
   const [loading, setLoading] = useState(true);
-  const [profession, setProfession] = useState("");
-  const [regulation, setRegulation] = useState<"REGULATED" | "NON_REGULATED" | "UNKNOWN">("UNKNOWN");
+  const [profession, setProfession] = useState('');
+  const [regulation, setRegulation] = useState<'REGULATED' | 'NON_REGULATED' | 'UNKNOWN'>(
+    'UNKNOWN',
+  );
   const [creating, setCreating] = useState(false);
 
   useEffect(() => {
@@ -65,28 +67,28 @@ export default function AnerkennungScreen() {
     setCaseData({
       ...caseData,
       steps: caseData.steps.map((s) =>
-        s.id === stepId ? { ...s, completed: !s.completed, completedAt: !s.completed ? new Date().toISOString() : undefined } : s,
+        s.id === stepId
+          ? {
+              ...s,
+              completed: !s.completed,
+              completedAt: !s.completed ? new Date().toISOString() : undefined,
+            }
+          : s,
       ),
       progressPercent: computeProgress({
         ...caseData,
-        steps: caseData.steps.map((s) =>
-          s.id === stepId ? { ...s, completed: !s.completed } : s,
-        ),
+        steps: caseData.steps.map((s) => (s.id === stepId ? { ...s, completed: !s.completed } : s)),
       }),
     });
   };
 
   return (
-    <SafeAreaView className="flex-1" edges={["top"]}>
+    <SafeAreaView className="flex-1" edges={['top']}>
       <Header isDark={isDark} />
       <ScrollView className="flex-1 px-5" showsVerticalScrollIndicator={false}>
         {loading ? (
-          <Text
-            className={`text-center mt-10 ${
-              isDark ? "text-dark-muted" : "text-gray-400"
-            }`}
-          >
-            {t("common.loading")}
+          <Text className={`text-center mt-10 ${isDark ? 'text-dark-muted' : 'text-gray-400'}`}>
+            {t('common.loading')}
           </Text>
         ) : !caseData ? (
           <SetupForm
@@ -112,20 +114,12 @@ function Header({ isDark }: { isDark: boolean }) {
     <View className="px-5 pt-4 pb-4">
       <View className="flex-row items-center gap-2">
         <GraduationCap size={24} color="#2563EB" />
-        <Text
-          className={`text-2xl font-bold ${
-            isDark ? "text-dark-text" : "text-gray-900"
-          }`}
-        >
-          {t("anerkennung.title")}
+        <Text className={`text-2xl font-bold ${isDark ? 'text-dark-text' : 'text-gray-900'}`}>
+          {t('anerkennung.title')}
         </Text>
       </View>
-      <Text
-        className={`text-[13px] mt-1 ${
-          isDark ? "text-dark-muted" : "text-gray-500"
-        }`}
-      >
-        {t("anerkennung.subtitle")}
+      <Text className={`text-[13px] mt-1 ${isDark ? 'text-dark-muted' : 'text-gray-500'}`}>
+        {t('anerkennung.subtitle')}
       </Text>
     </View>
   );
@@ -142,8 +136,8 @@ function SetupForm({
 }: {
   profession: string;
   setProfession: (v: string) => void;
-  regulation: "REGULATED" | "NON_REGULATED" | "UNKNOWN";
-  setRegulation: (v: "REGULATED" | "NON_REGULATED" | "UNKNOWN") => void;
+  regulation: 'REGULATED' | 'NON_REGULATED' | 'UNKNOWN';
+  setRegulation: (v: 'REGULATED' | 'NON_REGULATED' | 'UNKNOWN') => void;
   onStart: () => void;
   creating: boolean;
   isDark: boolean;
@@ -154,22 +148,20 @@ function SetupForm({
       <View>
         <Text
           className={`text-[14px] font-semibold mb-2 ${
-            isDark ? "text-dark-text" : "text-gray-900"
+            isDark ? 'text-dark-text' : 'text-gray-900'
           }`}
         >
-          {t("anerkennung.professionQuestion")}
+          {t('anerkennung.professionQuestion')}
         </Text>
         <TextInput
           value={profession}
           onChangeText={setProfession}
           placeholder="z. B. Gesundheits- und Krankenpfleger/in"
-          placeholderTextColor={isDark ? "#64748b" : "#94a3b8"}
-          className={`rounded-2xl px-4 text-[15px] ${
-            Platform.OS === "web" ? "py-3" : "py-4"
-          } ${
+          placeholderTextColor={isDark ? '#64748b' : '#94a3b8'}
+          className={`rounded-2xl px-4 text-[15px] ${Platform.OS === 'web' ? 'py-3' : 'py-4'} ${
             isDark
-              ? "bg-dark-card border border-dark-border text-dark-text"
-              : "bg-white border border-gray-200 text-gray-900"
+              ? 'bg-dark-card border border-dark-border text-dark-text'
+              : 'bg-white border border-gray-200 text-gray-900'
           }`}
         />
       </View>
@@ -177,17 +169,25 @@ function SetupForm({
       <View>
         <Text
           className={`text-[14px] font-semibold mb-2 ${
-            isDark ? "text-dark-text" : "text-gray-900"
+            isDark ? 'text-dark-text' : 'text-gray-900'
           }`}
         >
-          {t("anerkennung.regulatedQuestion")}
+          {t('anerkennung.regulatedQuestion')}
         </Text>
         <View className="gap-2">
           {(
             [
-              { k: "REGULATED", label: t("anerkennung.regulated"), hint: "z. B. Pflege, Ärzte, Lehrer" },
-              { k: "NON_REGULATED", label: t("anerkennung.nonRegulated"), hint: "z. B. IT, Kaufmännisch" },
-              { k: "UNKNOWN", label: t("anerkennung.unknown"), hint: "" },
+              {
+                k: 'REGULATED',
+                label: t('anerkennung.regulated'),
+                hint: 'z. B. Pflege, Ärzte, Lehrer',
+              },
+              {
+                k: 'NON_REGULATED',
+                label: t('anerkennung.nonRegulated'),
+                hint: 'z. B. IT, Kaufmännisch',
+              },
+              { k: 'UNKNOWN', label: t('anerkennung.unknown'), hint: '' },
             ] as const
           ).map((opt) => {
             const active = regulation === opt.k;
@@ -197,24 +197,22 @@ function SetupForm({
                 onPress={() => setRegulation(opt.k)}
                 className={`rounded-2xl px-4 py-3 border ${
                   active
-                    ? "bg-primary-50 border-primary-500"
+                    ? 'bg-primary-50 border-primary-500'
                     : isDark
-                      ? "border-dark-border bg-dark-card"
-                      : "border-gray-200 bg-white"
+                      ? 'border-dark-border bg-dark-card'
+                      : 'border-gray-200 bg-white'
                 }`}
               >
                 <Text
                   className={`text-[15px] font-semibold ${
-                    active ? "text-primary-700" : isDark ? "text-dark-text" : "text-gray-900"
+                    active ? 'text-primary-700' : isDark ? 'text-dark-text' : 'text-gray-900'
                   }`}
                 >
                   {opt.label}
                 </Text>
                 {opt.hint ? (
                   <Text
-                    className={`text-[12px] mt-0.5 ${
-                      isDark ? "text-dark-muted" : "text-gray-500"
-                    }`}
+                    className={`text-[12px] mt-0.5 ${isDark ? 'text-dark-muted' : 'text-gray-500'}`}
                   >
                     {opt.hint}
                   </Text>
@@ -229,10 +227,10 @@ function SetupForm({
         onPress={onStart}
         disabled={!profession.trim() || creating}
         className={`rounded-2xl py-4 items-center ${
-          !profession.trim() || creating ? "bg-gray-300" : "bg-primary-500"
+          !profession.trim() || creating ? 'bg-gray-300' : 'bg-primary-500'
         }`}
       >
-        <Text className="text-white font-bold">{t("anerkennung.start")}</Text>
+        <Text className="text-white font-bold">{t('anerkennung.start')}</Text>
       </TouchableOpacity>
     </Animated.View>
   );
@@ -252,38 +250,34 @@ function CaseView({
     <View className="pb-8">
       <View
         className={`rounded-2xl p-4 border ${
-          isDark ? "bg-dark-card border-dark-border" : "bg-white border-gray-100"
+          isDark ? 'bg-dark-card border-dark-border' : 'bg-white border-gray-100'
         }`}
       >
         <View className="flex-row items-center gap-2 mb-1">
           <Building2 size={16} color="#2563EB" />
-          <Text className={`text-[13px] font-semibold ${isDark ? "text-dark-muted" : "text-gray-500"}`}>
-            {t("anerkennung.competentAuthority")}
+          <Text
+            className={`text-[13px] font-semibold ${isDark ? 'text-dark-muted' : 'text-gray-500'}`}
+          >
+            {t('anerkennung.competentAuthority')}
           </Text>
         </View>
-        <Text
-          className={`text-[15px] font-bold ${
-            isDark ? "text-dark-text" : "text-gray-900"
-          }`}
-        >
-          {caseData.competentAuthority || "—"}
+        <Text className={`text-[15px] font-bold ${isDark ? 'text-dark-text' : 'text-gray-900'}`}>
+          {caseData.competentAuthority || '—'}
         </Text>
-        <Text
-          className={`text-[13px] mt-1 ${
-            isDark ? "text-dark-muted" : "text-gray-500"
-          }`}
-        >
+        <Text className={`text-[13px] mt-1 ${isDark ? 'text-dark-muted' : 'text-gray-500'}`}>
           {caseData.profession}
         </Text>
         <View className="mt-3">
-          <View className={`h-2 rounded-full overflow-hidden ${isDark ? "bg-dark-border" : "bg-gray-200"}`}>
+          <View
+            className={`h-2 rounded-full overflow-hidden ${isDark ? 'bg-dark-border' : 'bg-gray-200'}`}
+          >
             <View
               className="h-full bg-success-500"
               style={{ width: `${caseData.progressPercent}%` }}
             />
           </View>
           <Text className="text-[11px] mt-1 font-semibold text-success-700">
-            {t("anerkennung.progress", { percent: caseData.progressPercent })}
+            {t('anerkennung.progress', { percent: caseData.progressPercent })}
           </Text>
         </View>
       </View>
@@ -295,21 +289,21 @@ function CaseView({
               onPress={() => onToggle(s.id)}
               className={`rounded-2xl p-4 border flex-row gap-3 ${
                 s.completed
-                  ? "bg-success-50 border-success-500"
+                  ? 'bg-success-50 border-success-500'
                   : isDark
-                    ? "border-dark-border bg-dark-card"
-                    : "border-gray-200 bg-white"
+                    ? 'border-dark-border bg-dark-card'
+                    : 'border-gray-200 bg-white'
               }`}
             >
               <View
                 className={`w-8 h-8 rounded-full items-center justify-center ${
-                  s.completed ? "bg-success-500" : isDark ? "bg-dark-border" : "bg-gray-100"
+                  s.completed ? 'bg-success-500' : isDark ? 'bg-dark-border' : 'bg-gray-100'
                 }`}
               >
                 {s.completed ? (
                   <Check size={16} color="#fff" />
                 ) : (
-                  <Text className={`font-bold ${isDark ? "text-dark-muted" : "text-gray-500"}`}>
+                  <Text className={`font-bold ${isDark ? 'text-dark-muted' : 'text-gray-500'}`}>
                     {i + 1}
                   </Text>
                 )}
@@ -317,11 +311,7 @@ function CaseView({
               <View className="flex-1">
                 <Text
                   className={`font-bold text-[15px] ${
-                    s.completed
-                      ? "text-success-700"
-                      : isDark
-                        ? "text-dark-text"
-                        : "text-gray-900"
+                    s.completed ? 'text-success-700' : isDark ? 'text-dark-text' : 'text-gray-900'
                   }`}
                 >
                   {s.title}
@@ -329,7 +319,7 @@ function CaseView({
                 {s.description ? (
                   <Text
                     className={`text-[12px] mt-1 leading-5 ${
-                      isDark ? "text-dark-muted" : "text-gray-500"
+                      isDark ? 'text-dark-muted' : 'text-gray-500'
                     }`}
                   >
                     {s.description}
@@ -350,7 +340,10 @@ function computeProgress(c: AnerkennungCase): number {
   return Math.round((100 * done) / c.steps.length);
 }
 
-function buildMockCase(profession: string, regulation: "REGULATED" | "NON_REGULATED" | "UNKNOWN"): AnerkennungCase {
+function buildMockCase(
+  profession: string,
+  regulation: 'REGULATED' | 'NON_REGULATED' | 'UNKNOWN',
+): AnerkennungCase {
   const mkStep = (i: number, title: string, description: string) => ({
     id: `m${i}`,
     title,
@@ -363,18 +356,18 @@ function buildMockCase(profession: string, regulation: "REGULATED" | "NON_REGULA
     profession,
     regulationType: regulation,
     competentAuthority:
-      regulation === "REGULATED"
-        ? "Zuständige Landesbehörde"
-        : "IHK FOSA (Foreign Skills Approval)",
-    stage: "INFORMATION",
+      regulation === 'REGULATED'
+        ? 'Zuständige Landesbehörde'
+        : 'IHK FOSA (Foreign Skills Approval)',
+    stage: 'INFORMATION',
     progressPercent: 0,
     steps: [
-      mkStep(1, "Informationsgespräch ZAB / IHK FOSA", "Kostenlose Erstberatung zur Anerkennung."),
-      mkStep(2, "Unterlagen zusammenstellen", "Zeugnisse, beglaubigte Übersetzungen, CV."),
-      mkStep(3, "Antrag auf Anerkennung stellen", "Bei der zuständigen Stelle."),
-      mkStep(4, "Gleichwertigkeitsprüfung abwarten", "ca. 3 Monate."),
-      mkStep(5, "Ausgleichsmaßnahme (falls nötig)", "Anpassungslehrgang / Kenntnisprüfung."),
-      mkStep(6, "Anerkennungsbescheid erhalten", "Voll / teilweise / keine Gleichwertigkeit."),
+      mkStep(1, 'Informationsgespräch ZAB / IHK FOSA', 'Kostenlose Erstberatung zur Anerkennung.'),
+      mkStep(2, 'Unterlagen zusammenstellen', 'Zeugnisse, beglaubigte Übersetzungen, CV.'),
+      mkStep(3, 'Antrag auf Anerkennung stellen', 'Bei der zuständigen Stelle.'),
+      mkStep(4, 'Gleichwertigkeitsprüfung abwarten', 'ca. 3 Monate.'),
+      mkStep(5, 'Ausgleichsmaßnahme (falls nötig)', 'Anpassungslehrgang / Kenntnisprüfung.'),
+      mkStep(6, 'Anerkennungsbescheid erhalten', 'Voll / teilweise / keine Gleichwertigkeit.'),
     ],
   };
 }

@@ -1,21 +1,29 @@
-import { useEffect, useState } from "react";
-import { View, Text, ScrollView, Alert } from "react-native";
-import { useLocalSearchParams, useRouter } from "expo-router";
-import { useTranslation } from "react-i18next";
-import { MapPin, Clock, Briefcase, GraduationCap, ArrowLeft, Heart, Share2 } from "lucide-react-native";
-import Animated, { FadeInDown, FadeInUp } from "react-native-reanimated";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { TouchableOpacity } from "react-native";
-import { Button } from "../../../src/components/ui/Button";
-import { Badge } from "../../../src/components/ui/Badge";
-import { Avatar } from "../../../src/components/ui/Avatar";
-import { Input } from "../../../src/components/ui/Input";
-import { Card } from "../../../src/components/ui/Card";
-import { useJobStore } from "../../../src/stores/jobStore";
-import { useAuthStore } from "../../../src/stores/authStore";
-import { useThemeStore } from "../../../src/hooks/useColorScheme";
-import { jobTypeBadgeVariant } from "../../../src/lib/jobPresentation";
-import type { Job } from "../../../src/types";
+import { useEffect, useState } from 'react';
+import { View, Text, ScrollView, Alert } from 'react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
+import {
+  MapPin,
+  Clock,
+  Briefcase,
+  GraduationCap,
+  ArrowLeft,
+  Heart,
+  Share2,
+} from 'lucide-react-native';
+import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { TouchableOpacity } from 'react-native';
+import { Button } from '../../../src/components/ui/Button';
+import { Badge } from '../../../src/components/ui/Badge';
+import { Avatar } from '../../../src/components/ui/Avatar';
+import { Input } from '../../../src/components/ui/Input';
+import { Card } from '../../../src/components/ui/Card';
+import { useJobStore } from '../../../src/stores/jobStore';
+import { useAuthStore } from '../../../src/stores/authStore';
+import { useThemeStore } from '../../../src/hooks/useColorScheme';
+import { jobTypeBadgeVariant } from '../../../src/lib/jobPresentation';
+import type { Job } from '../../../src/types';
 
 export default function JobDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -27,7 +35,7 @@ export default function JobDetailScreen() {
   const [job, setJob] = useState<Job | null>(null);
   const [loadError, setLoadError] = useState(false);
   const [showApply, setShowApply] = useState(false);
-  const [coverLetter, setCoverLetter] = useState("");
+  const [coverLetter, setCoverLetter] = useState('');
   const [applying, setApplying] = useState(false);
 
   useEffect(() => {
@@ -47,12 +55,12 @@ export default function JobDetailScreen() {
     setApplying(true);
     try {
       await applyToJob(id, profile.id, coverLetter);
-      Alert.alert(t("common.success"), t("jobs.applicationSent"));
+      Alert.alert(t('common.success'), t('jobs.applicationSent'));
       setShowApply(false);
-      setCoverLetter("");
+      setCoverLetter('');
     } catch (e) {
-      const msg = e instanceof Error ? e.message : t("common.error");
-      Alert.alert(t("common.error"), msg);
+      const msg = e instanceof Error ? e.message : t('common.error');
+      Alert.alert(t('common.error'), msg);
     } finally {
       setApplying(false);
     }
@@ -61,11 +69,15 @@ export default function JobDetailScreen() {
   if (loadError) {
     return (
       <SafeAreaView className="flex-1 items-center justify-center px-6">
-        <Text className={`text-center font-semibold ${isDark ? "text-dark-text" : "text-gray-900"}`}>
-          {t("common.noResults")}
+        <Text
+          className={`text-center font-semibold ${isDark ? 'text-dark-text' : 'text-gray-900'}`}
+        >
+          {t('common.noResults')}
         </Text>
         <TouchableOpacity onPress={() => router.back()} className="mt-4">
-          <Text className="text-primary-500 font-semibold">← {t("common.back", { defaultValue: "Zurück" })}</Text>
+          <Text className="text-primary-500 font-semibold">
+            ← {t('common.back', { defaultValue: 'Zurück' })}
+          </Text>
         </TouchableOpacity>
       </SafeAreaView>
     );
@@ -74,17 +86,23 @@ export default function JobDetailScreen() {
   if (!job) {
     return (
       <SafeAreaView className="flex-1 items-center justify-center">
-        <Text className={isDark ? "text-dark-muted" : "text-gray-400"}>{t("common.loading")}</Text>
+        <Text className={isDark ? 'text-dark-muted' : 'text-gray-400'}>{t('common.loading')}</Text>
       </SafeAreaView>
     );
   }
 
   return (
-    <SafeAreaView className="flex-1" edges={["top"]}>
+    <SafeAreaView className="flex-1" edges={['top']}>
       {/* Top Bar */}
-      <Animated.View entering={FadeInDown} className="flex-row items-center justify-between px-6 py-3">
-        <TouchableOpacity onPress={() => router.back()} className="w-10 h-10 rounded-full bg-gray-100 items-center justify-center">
-          <ArrowLeft size={20} color={isDark ? "#e2e8f0" : "#374151"} />
+      <Animated.View
+        entering={FadeInDown}
+        className="flex-row items-center justify-between px-6 py-3"
+      >
+        <TouchableOpacity
+          onPress={() => router.back()}
+          className="w-10 h-10 rounded-full bg-gray-100 items-center justify-center"
+        >
+          <ArrowLeft size={20} color={isDark ? '#e2e8f0' : '#374151'} />
         </TouchableOpacity>
         <View className="flex-row gap-3">
           <TouchableOpacity
@@ -93,8 +111,8 @@ export default function JobDetailScreen() {
           >
             <Heart
               size={20}
-              color={favorites.includes(job.id) ? "#DC2626" : "#6b7280"}
-              fill={favorites.includes(job.id) ? "#DC2626" : "none"}
+              color={favorites.includes(job.id) ? '#DC2626' : '#6b7280'}
+              fill={favorites.includes(job.id) ? '#DC2626' : 'none'}
             />
           </TouchableOpacity>
         </View>
@@ -104,22 +122,32 @@ export default function JobDetailScreen() {
         {/* Header */}
         <Animated.View entering={FadeInDown.delay(100).springify()} className="mb-6">
           <View className="flex-row gap-2 mb-2">
-            <Badge label={t(`jobs.${job.type}`)} variant={jobTypeBadgeVariant[job.type]} size="md" />
+            <Badge
+              label={t(`jobs.${job.type}`)}
+              variant={jobTypeBadgeVariant[job.type]}
+              size="md"
+            />
             <Badge label={t(`jobs.${job.category}`)} size="md" />
           </View>
-          <Text className={`text-2xl font-bold mt-2 ${isDark ? "text-dark-text" : "text-gray-900"}`}>
+          <Text
+            className={`text-2xl font-bold mt-2 ${isDark ? 'text-dark-text' : 'text-gray-900'}`}
+          >
             {job.title}
           </Text>
 
           <View className="flex-row items-center gap-4 mt-3">
             <View className="flex-row items-center gap-1">
-              <MapPin size={16} color={isDark ? "#94a3b8" : "#6b7280"} />
-              <Text className={`text-sm ${isDark ? "text-dark-muted" : "text-gray-600"}`}>{job.location}</Text>
+              <MapPin size={16} color={isDark ? '#94a3b8' : '#6b7280'} />
+              <Text className={`text-sm ${isDark ? 'text-dark-muted' : 'text-gray-600'}`}>
+                {job.location}
+              </Text>
             </View>
             {job.salary_range && (
               <View className="flex-row items-center gap-1">
-                <Briefcase size={16} color={isDark ? "#94a3b8" : "#6b7280"} />
-                <Text className={`text-sm ${isDark ? "text-dark-muted" : "text-gray-600"}`}>{job.salary_range}</Text>
+                <Briefcase size={16} color={isDark ? '#94a3b8' : '#6b7280'} />
+                <Text className={`text-sm ${isDark ? 'text-dark-muted' : 'text-gray-600'}`}>
+                  {job.salary_range}
+                </Text>
               </View>
             )}
           </View>
@@ -135,11 +163,11 @@ export default function JobDetailScreen() {
                 size="sm"
               />
               <View>
-                <Text className={`font-semibold ${isDark ? "text-dark-text" : "text-gray-900"}`}>
+                <Text className={`font-semibold ${isDark ? 'text-dark-text' : 'text-gray-900'}`}>
                   {job.employer.first_name} {job.employer.last_name}
                 </Text>
-                <Text className={`text-xs ${isDark ? "text-dark-muted" : "text-gray-500"}`}>
-                  {t("jobs.postedBy")}
+                <Text className={`text-xs ${isDark ? 'text-dark-muted' : 'text-gray-500'}`}>
+                  {t('jobs.postedBy')}
                 </Text>
               </View>
             </Card>
@@ -154,8 +182,12 @@ export default function JobDetailScreen() {
                 <GraduationCap size={20} color="#2563EB" />
               </View>
               <View>
-                <Text className={`text-xs ${isDark ? "text-dark-muted" : "text-gray-500"}`}>{t("jobs.germanLevel")}</Text>
-                <Text className={`font-semibold ${isDark ? "text-dark-text" : "text-gray-900"}`}>{job.german_level}</Text>
+                <Text className={`text-xs ${isDark ? 'text-dark-muted' : 'text-gray-500'}`}>
+                  {t('jobs.germanLevel')}
+                </Text>
+                <Text className={`font-semibold ${isDark ? 'text-dark-text' : 'text-gray-900'}`}>
+                  {job.german_level}
+                </Text>
               </View>
             </Card>
           </Animated.View>
@@ -163,10 +195,12 @@ export default function JobDetailScreen() {
 
         {/* Description */}
         <Animated.View entering={FadeInDown.delay(300).springify()} className="mb-4">
-          <Text className={`text-base font-semibold mb-2 ${isDark ? "text-dark-text" : "text-gray-900"}`}>
-            {t("jobs.details")}
+          <Text
+            className={`text-base font-semibold mb-2 ${isDark ? 'text-dark-text' : 'text-gray-900'}`}
+          >
+            {t('jobs.details')}
           </Text>
-          <Text className={`text-sm leading-6 ${isDark ? "text-dark-muted" : "text-gray-600"}`}>
+          <Text className={`text-sm leading-6 ${isDark ? 'text-dark-muted' : 'text-gray-600'}`}>
             {job.description}
           </Text>
         </Animated.View>
@@ -174,10 +208,12 @@ export default function JobDetailScreen() {
         {/* Requirements */}
         {job.requirements && (
           <Animated.View entering={FadeInDown.delay(400).springify()} className="mb-6">
-            <Text className={`text-base font-semibold mb-2 ${isDark ? "text-dark-text" : "text-gray-900"}`}>
-              {t("jobs.requirements")}
+            <Text
+              className={`text-base font-semibold mb-2 ${isDark ? 'text-dark-text' : 'text-gray-900'}`}
+            >
+              {t('jobs.requirements')}
             </Text>
-            <Text className={`text-sm leading-6 ${isDark ? "text-dark-muted" : "text-gray-600"}`}>
+            <Text className={`text-sm leading-6 ${isDark ? 'text-dark-muted' : 'text-gray-600'}`}>
               {job.requirements}
             </Text>
           </Animated.View>
@@ -187,8 +223,10 @@ export default function JobDetailScreen() {
         {showApply && (
           <Animated.View entering={FadeInDown.springify()} className="mb-6">
             <Card>
-              <Text className={`text-base font-semibold mb-3 ${isDark ? "text-dark-text" : "text-gray-900"}`}>
-                {t("jobs.coverLetter")}
+              <Text
+                className={`text-base font-semibold mb-3 ${isDark ? 'text-dark-text' : 'text-gray-900'}`}
+              >
+                {t('jobs.coverLetter')}
               </Text>
               <Input
                 label=""
@@ -200,13 +238,13 @@ export default function JobDetailScreen() {
               />
               <View className="flex-row gap-3 mt-2">
                 <Button
-                  title={t("common.cancel")}
+                  title={t('common.cancel')}
                   onPress={() => setShowApply(false)}
                   variant="outline"
                   className="flex-1"
                 />
                 <Button
-                  title={t("common.submit")}
+                  title={t('common.submit')}
                   onPress={handleApply}
                   loading={applying}
                   className="flex-1"
@@ -223,11 +261,11 @@ export default function JobDetailScreen() {
       {!showApply && (
         <Animated.View
           entering={FadeInUp.springify()}
-          className={`absolute bottom-0 left-0 right-0 px-6 py-4 ${isDark ? "bg-dark-bg" : "bg-white"} border-t ${isDark ? "border-dark-border" : "border-gray-100"}`}
+          className={`absolute bottom-0 left-0 right-0 px-6 py-4 ${isDark ? 'bg-dark-bg' : 'bg-white'} border-t ${isDark ? 'border-dark-border' : 'border-gray-100'}`}
         >
-          <SafeAreaView edges={["bottom"]}>
+          <SafeAreaView edges={['bottom']}>
             <Button
-              title={t("jobs.applyNow")}
+              title={t('jobs.applyNow')}
               onPress={() => setShowApply(true)}
               size="lg"
               className="w-full"
