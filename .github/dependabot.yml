@@ -10,6 +10,13 @@ updates:
     groups:
       minor-and-patch:
         update-types: ['minor', 'patch']
+    ignore:
+      # uuid's advisory fix (>=11.1.1) only exists in a transitive copy that a
+      # parent pins below the patched range, so Dependabot's security-update
+      # job reports "security_update_not_possible" and fails the Dependabot
+      # Updates run every time. Ignore it so the unfixable security update
+      # stops failing the run; revisit once the parent allows uuid >= 11.1.1.
+      - dependency-name: 'uuid'
   - package-ecosystem: 'github-actions'
     directory: '/'
     schedule:
