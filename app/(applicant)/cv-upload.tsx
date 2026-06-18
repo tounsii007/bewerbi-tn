@@ -32,7 +32,7 @@ export default function CvUploadScreen() {
       setError('Bitte die mobile App verwenden — Web-Upload folgt.');
       return;
     }
-    const input = global.document?.createElement('input') as HTMLInputElement | undefined;
+    const input = globalThis.document?.createElement('input') as HTMLInputElement | undefined;
     if (!input) return;
     input.type = 'file';
     input.accept = 'application/pdf';

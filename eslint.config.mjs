@@ -44,6 +44,15 @@ export default tseslint.config(
     rules: {
       ...reactHooks.configs.recommended.rules,
 
+      // eslint-plugin-react-hooks v7 newly enables a batch of React Compiler
+      // lint rules in its `recommended` config. They are optimization advisories
+      // (not correctness rules) and were never part of this repo's lint contract
+      // under v5. Keep them off so the dependency major bump doesn't turn CI red;
+      // adopting them is a separate, deliberate effort.
+      'react-hooks/immutability': 'off',
+      'react-hooks/set-state-in-effect': 'off',
+      'react-hooks/purity': 'off',
+
       '@typescript-eslint/no-unused-vars': [
         'warn',
         { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
