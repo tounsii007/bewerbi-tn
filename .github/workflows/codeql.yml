@@ -30,7 +30,7 @@ jobs:
       contents: read
       security-events: write
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       # Determine visibility independently of the triggering event payload
       # (github.event.repository is not populated for `schedule` runs).
